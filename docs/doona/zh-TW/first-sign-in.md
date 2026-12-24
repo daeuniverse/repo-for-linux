@@ -13,7 +13,9 @@ lastUpdated: false
 
 在閘道器或區域網路裝置上開啟 `http://192.168.1.1:9527/ui/`，將位址替換為閘道器的 API 監聽位址。使用主機名稱或獨立託管的介面時，先設定[主機名稱與來源存取](install.md#other-origin)。
 
-首次使用且未儲存後端連線設定檔時，介面會在託管位址探索 API。如果表單指向錯誤的後端，選取**變更後端網址**。找不到 API 或無法使用驗證功能時，查看[登入需求](feature-requirements.md#req-sign-in)。
+首次使用且未儲存後端連線設定檔時，介面會在代管位址探索 API。登入頁會寫明正在連線的後端；如果不對，選擇**變更後端網址**。找不到 API 或無法使用認證功能時，查看[登入要求](feature-requirements.md#req-sign-in)。
+
+配對連結會開啟設定頁並填好後端網址和 Token，儲存後生效。指向另一後端的連結會儲存為以主機名稱命名的獨立連線設定檔。
 
 登入前，可用右上角的控制項切換語言、配色和明暗模式。
 
@@ -28,6 +30,8 @@ lastUpdated: false
 建立帳號時，使用者名稱須為 1 至 64 個 ASCII 英文字母、數字、底線、句點或連字號。密碼須為 8 至 128 個字元，且兩次輸入必須相同。
 
 使用 Token 登入時，可透過 **Token** 欄位的顯示／隱藏控制項，在連線前核對輸入的密鑰。
+
+如需登出，開啟**設定** → **後端**並選擇**登出**。密碼工作階段也會在後端結束；儲存的 Token 只從此瀏覽器移除，仍然有效。在一個分頁登出後，本站的其他分頁也會登出。
 
 ![建立管理員](/doona/screenshots/zh-TW/login-setup.webp)
 
@@ -45,6 +49,7 @@ lastUpdated: false
 | --- | --- |
 | 瀏覽器無法開啟頁面 | 在閘道器執行 `curl http://192.168.1.1:9527/api`，替換範例 IP。如果閘道器本機可達，但區域網路瀏覽器無法連線，檢查閘道器防火牆是否阻止存取 9527 連接埠。如果本機也失敗，按[服務管理](service-management.md)檢查服務與監聽位址。 |
 | 表單提示沒有原生 API | 查看 [honk 版本](requirements.md#honk-version)。 |
+| 頁面透過 HTTPS 提供而後端為 HTTP | 在 honk 組態的 `experimental.native_api` 下加入 `allow_origins: '<本站來源>'` 並重新啟動 honk，再使用 Chrome 或 Edge，並允許此網站存取區域網路。設定中的**測試連線**會顯示可複製的組態行。 |
 | 管理員建立請求遭拒 | 核對[登入需求](feature-requirements.md#req-sign-in)中的用戶端位址條件。 |
 | 憑證遭拒或忘記密碼 | 按[登入疑難排解](troubleshooting.md#sign-in)處理。 |
 

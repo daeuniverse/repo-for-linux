@@ -7,7 +7,7 @@ lastUpdated: false
 
 # 在 OpenWrt 上安装 {#title-在-openwrt-上安装}
 
-在 OpenWrt 路由器上安装 doona v0.1.0-rc.6 和 honk。所有命令均在路由器的 root shell 中执行，安装期间保持同一 shell。
+在 OpenWrt 路由器上安装 doona v0.1.0-rc.10 和 honk。所有命令均在路由器的 root shell 中执行，安装期间保持同一 shell。
 
 ## 从 daeuniverse 软件源快速安装 {#从-daeuniverse-软件源快速安装}
 
@@ -37,7 +37,7 @@ opkg install curl ca-bundle
 
 :::
 
-内核、BTF、cgroup 和内核模块要求见 honk 的 [Linux 内核要求](/zh-CN/honk/how-to-start#linux-内核要求)和 [OpenWrt 安装](/zh-CN/honk/how-to-start#openwrt)。有对应的 doona 软件包，不代表路由器可以运行 honk。
+内核、BTF、cgroup 和内核模块要求见 honk 的 [Linux 内核要求](/zh-CN/honk/how-to-start#内核前提与运行细节)和 [OpenWrt 安装](/zh-CN/honk/how-to-start#openwrt)。有对应的 doona 软件包，不代表路由器可以运行 honk。
 
 ## 2. 下载并校验 doona {#openwrt-packages}
 
@@ -50,13 +50,13 @@ opkg install curl ca-bundle
 ```sh
 mkdir -p /tmp/doona
 cd /tmp/doona
-BASE=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.6
+BASE=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.10
 ```
 
 ::: code-group
 
 ```sh [apk]
-FILE=doona-0.1.0_rc6-r1.apk
+FILE=doona-0.1.0_rc10-r1.apk
 curl -fL -O "$BASE/$FILE" -O "$BASE/doona-openwrt.adb" \
   -O "$BASE/doona-openwrt.pem" -O "$BASE/SHA256SUMS"
 awk -v file="$FILE" '$2 == file' SHA256SUMS | sha256sum -c -
@@ -65,7 +65,7 @@ awk '$2 == "doona-openwrt.pem"' SHA256SUMS | sha256sum -c -
 ```
 
 ```sh [opkg]
-FILE=doona_0.1.0-rc.6-1_all.ipk
+FILE=doona_0.1.0-rc.10-1_all.ipk
 curl -fL -O "$BASE/$FILE" -O "$BASE/SHA256SUMS"
 awk -v file="$FILE" '$2 == file' SHA256SUMS | sha256sum -c -
 ```
@@ -114,8 +114,8 @@ ls -l /usr/share/doona/index.html
 
 | 软件包 | apk 文件名 | opkg 文件名 |
 | --- | --- | --- |
-| `doona-fonts` | `doona-fonts-0.1.0_rc6-r1.apk` | `doona-fonts_0.1.0-rc.6-1_all.ipk` |
-| `doona-precompressed` | `doona-precompressed-0.1.0_rc6-r1.apk` | `doona-precompressed_0.1.0-rc.6-1_all.ipk` |
+| `doona-fonts` | `doona-fonts-0.1.0_rc10-r1.apk` | `doona-fonts_0.1.0-rc.10-1_all.ipk` |
+| `doona-precompressed` | `doona-precompressed-0.1.0_rc10-r1.apk` | `doona-precompressed_0.1.0-rc.10-1_all.ipk` |
 
 使用 apk 时，将安装命令中的 `doona` 改为所选软件包名后执行。使用 opkg 时，将 `FILE` 设为所选文件名，再执行安装命令。
 

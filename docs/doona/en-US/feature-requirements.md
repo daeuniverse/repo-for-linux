@@ -12,15 +12,20 @@ Find your standard-edition feature in the table, then use its section to check p
 | Feature | Main condition | Section link |
 | --- | --- | --- |
 | Sign-in and administrator setup | Native API and authentication | [Requirements](#req-sign-in) |
-| Configuration sources, forms, and outbound mode | Writable configuration source | [Requirements](#req-config-edit) |
+| Configuration sources and forms | Writable configuration source, or a listener-secret file | [Requirements](#req-config-edit) |
+| Outbound mode | Runtime mode control or writable main file | [Requirements](#req-outbound-mode) |
 | Configuration validation | Full validation capability | [Requirements](#req-validation) |
-| Export, import, and revisions | Action-specific capability | [Requirements](#req-revisions) |
+| Configuration backups, export, and import | Action-specific capability | [Requirements](#req-revisions) |
 | System status and live metrics | Advertised runtime metrics | [Requirements](#req-runtime-status) |
+| Exit IP lookup | Honk exit IP capability | [Requirements](#req-exit-ip) |
+| Traffic usage | Honk runtime usage capability | [Requirements](#req-traffic-usage) |
 | Traffic and memory history | Startup recorders enabled | [Requirements](#req-traffic-history) |
-| Nodes and subscription declarations | Writable owning source | [Requirements](#req-nodes) |
+| Nodes and subscription declarations | Writable owning source, or a listener-secret main file | [Requirements](#req-nodes) |
+| Node share links and pasted-link previews | Honk node link capabilities | [Requirements](#req-node-share-links) |
+| WireGuard nodes | Node creation conditions and WireGuard link support | [Requirements](#req-wireguard-nodes) |
 | Subscription refresh | Refreshable subscription | [Requirements](#req-subscription-refresh) |
 | Group listing, selection, and pins | Group selection capability | [Requirements](#req-group-selection) |
-| Group creation, editing, and check settings | Complete writable declaration | [Requirements](#req-group-edit) |
+| Group creation, editing, and check settings | Complete writable declaration, or a listener-secret file | [Requirements](#req-group-edit) |
 | Latency probes | Compatible probe options | [Requirements](#req-probes) |
 | Connections and closing traffic | Userspace transfer for closing | [Requirements](#req-connections) |
 | Flows and recorded rule hits | Active flow recorder | [Requirements](#req-flows) |
@@ -28,9 +33,10 @@ Find your standard-edition feature in the table, then use its section to check p
 | Routing trace | Routing trace capability | [Requirements](#req-routing-trace) |
 | Events | Events capability | [Requirements](#req-events) |
 | Logs | Active log recorder | [Requirements](#req-logs) |
-| DNS queries and upstream selection | DNS query capability | [Requirements](#req-dns-query) |
+| DNS queries and upstream selection | DNS query and upstream capability | [Requirements](#req-dns-query) |
+| DNS counters and upstream servers | Honk DNS statistics and upstreams; writable configuration for servers | [Requirements](#req-dns-counters) |
 | DNS cache actions | Action-specific cache capability | [Requirements](#req-dns-cache) |
-| DNS log and statistics | Active DNS recorder | [Requirements](#req-dns-log) |
+| DNS log | Active DNS recorder | [Requirements](#req-dns-log) |
 | Runtime overrides | Advertised runtime field | [Requirements](#req-runtime-options) |
 | Geodata availability | Consistent loaded assets | [Requirements](#req-geodata) |
 | Manual geodata updates | Loaded assets with usable URLs | [Requirements](#req-geodata-update) |
@@ -52,15 +58,17 @@ Error codes identify API failures. The sections distinguish them from read-only 
 - A [compatible honk build](requirements.md#honk-version), an enabled native API, and its configured sign-in method.
 - In `experimental.native_api`, password mode needs `password_auth: true` and a working state database; token mode uses `secret`.
 - Initial administrator setup accepts only loopback, private, or link-local peers.
+- A doona page served over HTTPS reaching an HTTP backend needs both this site's origin in `experimental.native_api.allow_origins` and the browser's permission to access the local network (Chrome or Edge).
 
 **Check in doona**
 
 - The sign-in page shows whether you need setup, a password, or a token.
 - System status shows the engine and backend features.
+- When an HTTPS page cannot reach an HTTP backend, **Test connection** in Settings lists the `allow_origins` line to add and the browser permission to grant.
 
 **To enable**
 
-1. Enable `enabled: true` and your sign-in method in `experimental.native_api` outside doona. For hostname access, configure the permitted host and browser origin, then restart honk.
+1. Enable `enabled: true` and your sign-in method in `experimental.native_api` outside doona. For a hostname, another origin, or an HTTPS page reaching an HTTP backend, also configure the permitted hosts and origins. Restart honk.
 2. Follow [First sign-in](first-sign-in.md) from the gateway or LAN.
 3. Check the engine and backend features on System status.
 
@@ -69,20 +77,25 @@ Error codes identify API failures. The sections distinguish them from read-only 
 - [Sign-in failures](troubleshooting.md#sign-in): [`setup_required`](troubleshooting.md#sign-in), [`setup_already_completed`](troubleshooting.md#sign-in), [`invalid_credentials`](troubleshooting.md#sign-in), [`authentication_required`](troubleshooting.md#sign-in), [`permission_denied`](troubleshooting.md#sign-in).
 - If the API is absent, see [missing native API](troubleshooting.md#no-native-api).
 
+**Details**
 
-## Configuration sources, forms, and outbound mode {#req-config-edit}
+- A saved token is not carried over when you change the address to another origin.
+- The tabs of this site share a password session: signing out in one signs out the others.
+- See honk's [`native_api`](/honk/reference/experimental#native-api) for `allow_origins` and host checks.
+
+
+## Configuration sources and forms {#req-config-edit}
 
 **Needs**
 
 - Reading needs `config.available` and a loaded source set within the backend's byte and source-count limits.
 - Editing needs `config.writable`, `config_write: true` in `experimental.native_api`, credentials, complete source content, and a writable owning source.
 - Creation needs `config.create` and a path loaded by an include pattern.
-- Global settings and module forms need support from the detected engine. The honk outbound-mode control edits the main source; Global mode also needs an outbound target.
+- Global settings and module forms need support from the detected engine.
 
 **Check in doona**
 
 - Configuration shows source badges, diagnostics, and disabled-action explanations.
-- Activity shows the honk outbound-mode control.
 
 **To enable**
 
@@ -99,7 +112,16 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Details**
 
 - An external edit can invalidate the revision used by a pending write.
-- Outbound mode is a configuration change, not a separate runtime switch.
+- On a honk without the runtime mode control, changing the outbound mode also writes the configuration; see [outbound mode](#req-outbound-mode).
+- [Single changes in a listener-secret file](what-doona-can-change.md#why-a-source-is-read-only) need honk v0.1.0-beta.8 or later; honk v0.1.0-beta.7 refuses all of them.
+
+
+## Outbound mode {#req-outbound-mode}
+
+- On the **Outbound** card, on Activity or in the floating panel, choose **Rule**, **Direct** or **Global** (with a **Global outbound**), then select **Apply**.
+- A honk with runtime mode control switches at once, without writing the configuration or needing `config_write`. **Global** can target a group or a node.
+- A honk without it, such as v0.1.0-beta.7, writes the mode into the main configuration as a routing rule and reloads. This needs `config_write: true`, credentials and a writable main file with a `routing` section ([configuration sources and forms](#req-config-edit)). **Global** can target a group only.
+- **Read-only** opens the reason. **An ordinary rule comes before a must rule in the routing block** means: move the `must` rules to the top of that block.
 
 
 ## Configuration validation {#req-validation}
@@ -125,31 +147,36 @@ Error codes identify API failures. The sections distinguish them from read-only 
 - For offline-dependency diagnostics, see [dependency failures](troubleshooting.md#offline-dependency).
 
 
-## Export, import, and revisions {#req-revisions}
+## Configuration backups, export, and import {#req-revisions}
 
 **Needs**
 
-- Export: `config_export.available`. Import: `config_import.available`; honor `replace_required`.
-- List revisions: `config_revisions.available`. Restore: also `can_activate`.
-- In honk, import and revisions need `--store db`; file mode can still export. Import needs an editable configuration store.
+- honk v0.1.0-beta.8 or later.
+- Saving, naming, switching and import need honk started with `--store db`, `config_write: true` and credentials. Without the database store you can still export.
 
 **Check in doona**
 
-- Configuration → Backups and revisions shows the controls for the separate `x-honk` capabilities.
+- **Switch configuration** in the top bar: pick a backup, **Save current configuration as…**, or open **All backups**.
+- Configuration → **Backups**: **Back up now**, **Switch**, **Rename**, **Export configuration** and **Import server files**. **Back up now** is hidden while the running configuration and the latest backup are not synchronized.
 
 **To enable**
 
-1. Select the intended storage mode at startup, then refresh Backups and revisions.
-2. Import or restore, wait for the operation, and verify the active configuration.
-3. If the result is unknown, refresh the original operation before retrying.
+1. Start honk with `--store db` and enable configuration writes.
+2. Select **Back up now**, enter a unique name, then switch to a backup and verify the active configuration.
 
 **Errors**
 
-- The [`import_entry_changed`](troubleshooting.md#read-only) refusal and configuration validation failures can occur. See [write refusals](troubleshooting.md#read-only).
+- To remove the name of the running configuration, switch to another one first.
+- If the result is unknown, select **Refresh** before retrying.
+- For other refusals, see [read-only sources](troubleshooting.md#read-only).
 
 **Details**
 
+- Switching applies a backup at once and records it as a new backup. From the top bar it asks first only if the config file has unsaved changes or the running configuration is not backed up; otherwise the notification offers **Switch back to backup**.
+- Only a limited number of backups is kept (see the help on the Backups tab); the oldest are removed first.
+- Export omits listener secrets; other credentials may remain, so review before sharing. Import reads the file tree given by `-c` at startup and applies it at once; it does not upload a local file.
 - You can restore the recorded head when a failed revision record blocks ordinary writes, provided you have configuration-write authority.
+- See honk's [configuration database](/honk/reference/api#configuration-db-store-db) and [accepted operations](/honk/reference/api#accepted-configuration-and-reload-operations).
 
 
 ## System status and live metrics {#req-runtime-status}
@@ -161,7 +188,7 @@ Error codes identify API failures. The sections distinguish them from read-only 
 
 **Check in doona**
 
-- Check the Engine, Memory, Datapath, and Backend features cards on System status.
+- Check the Engine, Memory, Datapath, and Backend features cards on System status. With TUN or XDP, the Datapath card shows what honk reports about that datapath instead of eBPF checks.
 
 **To enable**
 
@@ -176,6 +203,21 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Details**
 
 - Your backend can provide basic runtime status while some measurements are unavailable.
+
+
+## Exit IP lookup {#req-exit-ip}
+
+- Needs honk v0.1.0-beta.8 or later.
+- In the **Exit IP** row of the **Outbound** card, select **Look up**. It asks for the **Global outbound** in Global mode, otherwise the followed policy group's node.
+- Select an address to copy it, open a lookup site or **Look up again**. A failed address family shows its reason on hover.
+- A dash means the backend does not offer the lookup, or there is no target yet.
+
+
+## Traffic usage {#req-traffic-usage}
+
+- Needs honk v0.1.0-beta.8 or later; otherwise the cards say **Not provided by the backend**.
+- **Today's usage** compares today with yesterday by the same time, **Daily usage** shows 30 days with this week's and this month's totals, and **Usage by hour** shows the last 7 days hour by hour, all in this browser's time zone.
+- Add the cards in **Edit dashboard** from the **Widget gallery**, or choose the **Usage** layout.
 
 
 ## Traffic and memory history {#req-traffic-history}
@@ -208,7 +250,7 @@ Error codes identify API failures. The sections distinguish them from read-only 
 
 **Needs**
 
-- Lists: `nodes.available` and `providers.available`. Managed creation and deletion: the corresponding `can_manage` and a writable main source.
+- Lists: `nodes.available` and `providers.available`. Managed creation and deletion: the corresponding `can_manage` and a writable or [listener-secret](what-doona-can-change.md#why-a-source-is-read-only) main source.
 - Subscription editing: a unique declaration, honk source syntax, and a complete, writable owning source.
 - Creation options such as update interval, User-Agent, and cache must appear in `providers.create_options`.
 - Proxy chains: honk and a writable main source. honk's node API accepts only share links, so doona edits chains in the configuration text.
@@ -231,6 +273,21 @@ Error codes identify API failures. The sections distinguish them from read-only 
 
 - Managed deletion excludes built-in nodes, provider-derived nodes, and declarations owned by includes.
 - You also cannot delete a node referenced as a group's final outbound through managed deletion.
+
+
+## Node share links and pasted-link previews {#req-node-share-links}
+
+- Needs honk v0.1.0-beta.8 or later.
+- **Copy share link** is in a node's **⋯** menu on Nodes. Built-in nodes have no link, and a node honk cannot write as a link is refused. A share link contains the node's credentials.
+- **Add node** → **Link** previews pasted links without writing or connecting: each line's name and protocol, or why it is skipped. Text over 1024 lines or 65536 bytes gets no preview. Adding them needs the [node creation conditions](#req-nodes).
+
+
+## WireGuard nodes {#req-wireguard-nodes}
+
+- Needs honk v0.1.0-beta.8 or later and the [node creation conditions](#req-nodes).
+- **Nodes** → **Add node** → **Manual**, **Protocol** **WireGuard**: paste a `.conf` file into **WireGuard configuration** or fill the fields. For lite, see [add or edit a WireGuard node](lite-tasks.md#lite-task-wireguard).
+- One peer; no AmneziaWG. DNS and other `.conf` settings are not used.
+- Tunnel address: at most one IPv4 and one IPv6, separated by a comma. MTU 576–65472 (at least 1280 with IPv6), default 1420. `PersistentKeepalive` 0–65535 seconds; empty or 0 sends none. `Reserved` is three bytes, as `1,2,3` or base64. **Congestion control** is `cubic` (default) or `bbr`.
 
 
 ## Subscription refresh {#req-subscription-refresh}
@@ -287,9 +344,16 @@ Error codes identify API failures. The sections distinguish them from read-only 
 
 **Needs**
 
-- Creation: a complete, writable main source. Editing: loaded configuration and exactly one declaration in a complete, writable source.
-- Missing, duplicate, or incomplete declarations disable Edit even with configuration-write permission.
+- Creation, either:
+  - a complete, writable main source;
+  - a [listener-secret](what-doona-can-change.md#why-a-source-is-read-only) main source, `groups.can_create` and the groups list.
+- Editing: loaded configuration and exactly one declaration, in either:
+  - a complete, writable source;
+  - a listener-secret source, with `policy` in `mutable_config`.
+- Missing or duplicate declarations disable Edit. An incomplete declaration disables source-text editing.
 - Group check settings: `groups.config_patch` and the requested field in `mutable_config`. See the field list in [What doona can change](what-doona-can-change.md).
+- Rename: `name` in `mutable_config` (honk v0.1.0-beta.8 or later).
+- Deletion: `groups.can_delete`, one declaration, and no rule or other reference.
 - Exit node: honk. Other backends do not show the field.
 
 **Check in doona**
@@ -362,6 +426,7 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Details**
 
 - The list shows connections that honk handles in userspace. Traffic the kernel forwards directly, such as `direct` traffic, does not appear.
+- A backend that reports source MAC addresses lets doona [group and name devices](observe.md#connections).
 
 
 ## Flows and recorded rule hits {#req-flows}
@@ -390,6 +455,7 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Details**
 
 - Connections, Rules and Routing log ask for flows while they are open.
+- A flow's detail also explains each group's choice when the backend reports it; see [routing log](observe.md#flows).
 - See honk's [shared sampling and optional history](/honk/reference/experimental#shared-sampling-and-optional-history) for the recording modes, demand behavior and activation reset.
 
 
@@ -400,6 +466,10 @@ Error codes identify API failures. The sections distinguish them from read-only 
 - Lists: `rules.available` or `dns_rules.available`. Adding, editing, or holding a rule: source permission and a locatable rule or insertion position.
 - Routing templates: honk syntax, a complete writable target, routing confined to one source, valid referenced groups, and valid local geodata dependencies.
 - Service rules: `rules.available`, `config.available` and a writable fallback rule. The rules go into the fallback's file.
+- Device proxy scope:
+  - `rules.available` and `config.available`;
+  - a writable fallback rule;
+  - the first listed routing rule first in the fallback's file.
 
 **Check in doona**
 
@@ -415,6 +485,10 @@ Error codes identify API failures. The sections distinguish them from read-only 
 
 - Source write refusals: see [read-only sources](troubleshooting.md#read-only).
 - Dependency diagnostics: [`missing-offline-dependency`](troubleshooting.md#offline-dependency), [`unreadable-offline-dependency`](troubleshooting.md#offline-dependency), [`invalid-offline-dependency`](troubleshooting.md#offline-dependency). See [offline dependencies](troubleshooting.md#offline-dependency).
+
+**Details**
+
+- A [listener-secret file](what-doona-can-change.md#why-a-source-is-read-only) takes no rule, template or device proxy scope write.
 
 
 ## Routing trace {#req-routing-trace}
@@ -497,15 +571,15 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Needs**
 
 - `dns_query.available` and an advertised record type.
-- Selecting a named upstream also needs readable configuration containing that upstream.
+- Selecting a named upstream needs honk's effective upstream list, or readable configuration that defines the upstream.
 
 **Check in doona**
 
-- DNS → Query shows the offered types and upstreams.
+- DNS → Query shows the offered types and upstreams; **Automatic** follows DNS routing.
 
 **To enable**
 
-1. If you need to select an upstream explicitly, define it in the `dns` configuration block, apply, and reopen Query.
+1. To select an upstream explicitly, define it in the `dns` configuration block, apply, and reopen Query.
 2. Choose an offered type and upstream, run a query, and check the response and reported result.
 
 **Errors**
@@ -516,6 +590,16 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Details**
 
 - If your selected upstream is missing or removed, doona returns the selection to Automatic.
+- honk v0.1.0-beta.8 or later lists the upstreams in effect; earlier versions list those in the configuration.
+
+
+## DNS counters and upstream servers {#req-dns-counters}
+
+- Needs honk v0.1.0-beta.8 or later for the **Counters** card on DNS → **Statistics** and the list of upstreams in effect. Without a resolution log, cache hit rate, failure rate and outcomes come from the counters; latency and rankings need the log.
+- DNS → **Upstream servers** has **Add server**, **Edit server** and **Remove server**; **Provider** fills in AliDNS, DNSPod or Cloudflare. Saving applies at once. Editing needs a writable configuration ([configuration sources and forms](#req-config-edit)).
+- An address starts with `udp://`, `tcp://`, `tcp+udp://`, `tls://`, `https://`, `quic://` or `h3://`. A name uses letters, digits, underscores, periods and hyphens, is unique, and is not `asis`, `reject` or `accept`.
+- A server that a DNS rule, fallback or resolver still names cannot be renamed or removed; the dialog lists those lines.
+- While no request fallback is written, the first server must be named `default`, and it cannot be renamed or removed. See honk's [DNS reference](/honk/reference/dns).
 
 
 ## DNS cache actions {#req-dns-cache}
@@ -540,16 +624,17 @@ Error codes identify API failures. The sections distinguish them from read-only 
 - For compatibility and access, see [native API access](troubleshooting.md#no-native-api).
 
 
-## DNS log and statistics {#req-dns-log}
+## DNS log {#req-dns-log}
 
 **Needs**
 
 - `dns_log.available`, `record_dns_log: true` in `experimental.native_api`, and an active recorder mode.
-- Query and cache capabilities are separate.
+- Query, cache and counter capabilities are separate.
 
 **Check in doona**
 
-- Check DNS → Log and Statistics, plus Settings → Temporary runtime overrides.
+- Check DNS → **Resolution log** and **Statistics**, plus Settings → Temporary runtime overrides.
+- Without a resolution log, **Statistics** still shows the cache and honk's [counters](#req-dns-counters).
 
 **To enable**
 
@@ -779,5 +864,6 @@ Error codes identify API failures. The sections distinguish them from read-only 
 **Details**
 
 - Without persistence, doona can keep the wallpaper for your current session.
+- Device names and closed page notices are kept in this browser per backend. A closed notice returns when its cause changes.
 
 </div>

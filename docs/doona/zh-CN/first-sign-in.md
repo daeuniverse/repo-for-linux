@@ -13,7 +13,9 @@ lastUpdated: false
 
 在网关或局域网设备上打开 `http://192.168.1.1:9527/ui/`，将地址替换为网关的 API 监听地址。使用主机名或独立托管的界面时，先配置[主机名与来源访问](install.md#other-origin)。
 
-首次使用且未保存后端配置方案时，界面会在托管地址发现 API。如果表单指向错误的后端，选择**更改后端网址**。找不到 API 或无法使用认证功能时，查看[登录要求](feature-requirements.md#req-sign-in)。
+首次使用且未保存后端配置方案时，界面会在托管地址发现 API。登录页会写明正在连接的后端；如果不对，选择**更改后端网址**。找不到 API 或无法使用认证功能时，查看[登录要求](feature-requirements.md#req-sign-in)。
+
+配对链接会打开设置页并填好后端网址和 Token，保存后生效。指向另一后端的链接会保存为以主机名命名的独立配置方案。
 
 登录前，可用右上角的控件切换语言、配色和明暗模式。
 
@@ -28,6 +30,8 @@ lastUpdated: false
 创建账号时，用户名须为 1 至 64 个 ASCII 英文字母、数字、下划线、句点或连字符。密码须为 8 至 128 个字符，且两次输入必须相同。
 
 使用 Token 登录时，可通过 **Token** 字段的显示／隐藏控件，在连接前核对输入的密钥。
+
+如需退出登录，打开**设置** → **后端**并选择**退出登录**。密码会话也会在后端结束；保存的 Token 只从此浏览器移除，仍然有效。在一个标签页退出后，本站的其他标签页也会退出。
 
 ![创建管理员](/doona/screenshots/zh-CN/login-setup.webp)
 
@@ -45,6 +49,7 @@ lastUpdated: false
 | --- | --- |
 | 浏览器无法打开页面 | 在网关执行 `curl http://192.168.1.1:9527/api`，替换示例 IP。如果网关本机可达，但局域网浏览器无法连接，检查网关防火墙是否阻止访问 9527 端口。如果本机也失败，按[服务管理](service-management.md)检查服务与监听地址。 |
 | 表单提示没有原生 API | 查看 [honk 版本](requirements.md#honk-version)。 |
+| 页面通过 HTTPS 提供而后端为 HTTP | 在 honk 配置的 `experimental.native_api` 下加入 `allow_origins: '<本站来源>'` 并重启 honk，再使用 Chrome 或 Edge，并允许此网站访问本地网络。设置中的**测试连接**会显示可复制的配置行。 |
 | 管理员创建请求被拒绝 | 核对[登录要求](feature-requirements.md#req-sign-in)中的客户端地址条件。 |
 | 凭据被拒绝或忘记密码 | 按[登录故障排查](troubleshooting.md#sign-in)处理。 |
 

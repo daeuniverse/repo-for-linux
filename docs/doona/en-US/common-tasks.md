@@ -48,6 +48,15 @@ Use a fixed IP address for the device so the rule continues to match it.
 Use [Trace simulation](routing.md#trace) with that source address to check which rule wins.
 
 
+## Limit which devices use the proxy {#limit-devices}
+
+Check [rule requirements](feature-requirements.md#req-rules).
+
+1. Open **Rules** → **Routing rules** and choose **Device proxy scope**.
+2. Choose the devices as described in [Set a device proxy scope](routing.md#device-scope).
+3. Choose **Apply** and check the notice. To remove the limit, choose **All devices** and **Apply**.
+
+
 ## Choose a group's node and return to automatic selection {#group-node}
 
 Check [selection and pinning requirements](feature-requirements.md#req-group-selection).
@@ -74,7 +83,7 @@ Continue with [creating a group](tutorial.md) when the subscription has nodes.
 
 ## Switch to Global mode {#global-mode}
 
-Check [outbound-mode requirements](feature-requirements.md#req-config-edit).
+Check [outbound-mode requirements](feature-requirements.md#req-outbound-mode). When honk offers runtime mode switching (v0.1.0-beta.8 or later), the mode changes while honk runs, no file is edited, and **Global outbound** can be a group or a node. With an older honk, such as v0.1.0-beta.7, doona writes the mode into the main configuration file and reloads; the file must be writable, and **Global outbound** lists groups only.
 
 1. Open **Activity**.
 2. Select **Global** on **Outbound mode**, then choose a target on **Global outbound**.
@@ -102,7 +111,7 @@ Check [DNS query requirements](feature-requirements.md#req-dns-query).
 
 1. Open **DNS** → **Query**.
 2. Enter **Domain** and choose **Type**.
-3. If **Upstream** appears, leave **Automatic** to follow the configured DNS routing, or select a named upstream.
+3. If **Upstream** appears, leave **Automatic** to follow the configured DNS routing, or select a named upstream. With honk v0.1.0-beta.8 or later, the list holds the upstreams honk has in effect.
 4. **Bypass cache** is off by default. Enable it when the diagnostic lookup must bypass cached answers.
 5. Select **Query**. Read the answers, status, upstream and routing information in the result.
 
@@ -137,8 +146,8 @@ Reload does not apply the [held rules](routing.md#held-rules). Use their apply a
 1. Open **Configuration** → **Config files** and choose the file in **Config file**.
 2. If the page reports a disk change, compare your draft with the current file before deciding what to keep.
 3. To discard your draft, select **Cancel**. The editor returns to the current source.
-4. To replace the current source with your draft, select **Keep changes**, then **Apply**. Check the result and read the file back.
+4. To replace the current source with your draft, select **Keep changes**, then **Apply** and confirm the changed lines. Check the result and read the file back.
 
-**Keep changes** does not merge the two versions. For a refused write, see [read-only files and write errors](troubleshooting.md#read-only).
+**Keep changes** does not merge the two versions. In **Global settings** it is not always offered; see [the global settings form](config-and-settings.md#use-the-global-settings-form). For a refused write, see [read-only files and write errors](troubleshooting.md#read-only).
 
 </div>

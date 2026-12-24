@@ -1,8 +1,8 @@
 {
   "honk": {
     "repository": "https://github.com/daeuniverse/honk",
-    "ref": "main",
-    "commit": "0b632da7a13b8b7f8f5f8e0c6bbadf478ca8e15b",
+    "ref": "v0.1.0-beta.8",
+    "commit": "a0d602b353ab565babcc724d18dbaa9d49783c53",
     "license": "GPL-3.0-only",
     "locales": {
       "en-US": "doc/en",

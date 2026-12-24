@@ -11,7 +11,7 @@ The standard edition manages configuration and observes traffic. Choose it for t
 
 doona lite focuses on configuration: nodes, subscriptions, groups, routing, DNS and global settings. Choose it for task-specific forms, sharing manual nodes and reviewing configuration drafts without traffic pages.
 
-honk also has a Clash-compatible API for Clash dashboards such as zashboard; doona does not use it (see honk's [Clash API setup](/honk/configuration#enabling-the-clash-api-cache-file-and-held-first-packet-udp)).
+honk also has a Clash-compatible API for Clash dashboards such as zashboard; doona does not use it (see honk's [Clash API setup](/honk/configuration#clash-api)).
 
 
 ## Compare features {#editions-compare}

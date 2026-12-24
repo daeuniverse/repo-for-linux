@@ -27,7 +27,20 @@ lastUpdated: false
 3. 核對辨識出的節點，修正無效行。
 4. 匯入一個節點時，選取**新增**；多個節點則選取**新增 N 個節點**。此操作會立即寫入並套用。隨後檢查節點是否出現在清單中。
 
-無法匯入時，查看[節點需求](feature-requirements.md#req-nodes)與[語法驗證](feature-requirements.md#req-validation)。
+在**節點**頁，手動新增的節點歸入**手動新增**，內建的 `direct` 和 `block` 節點歸入**內建**，訂閱節點歸入各自訂閱。無法匯入時，查看[節點需求](feature-requirements.md#req-nodes)與[語法驗證](feature-requirements.md#req-validation)。
+
+
+## 新增或編輯 WireGuard 節點 {#lite-task-wireguard}
+
+WireGuard 節點需要 honk v0.1.0-beta.8 或更新版本，以及可寫的組態。
+
+1. 在**節點**頁選取**新增節點**，選取**手動填寫**，將**協定**設為 **WireGuard**。
+2. 將伺服器的 `.conf` 檔案貼到 **WireGuard 組態**以填入欄位，或輸入**名稱**、**伺服器位址**、**伺服器連接埠**、**私鑰**、**公鑰**、**隧道位址**，以及伺服器提供時的**預先共用金鑰**。**進階選項**顯示 `allowedips`、`mtu`、`keepalive`、`reserved` 和 `tcp_congestion_control`。
+3. 選取**新增**。節點會立即寫入並套用；確認它出現在清單中。
+
+要修改手動新增的 WireGuard 節點，在它的**操作**選單中選擇**編輯**，再按**儲存**。修改立即套用。
+
+每個節點只有一個 peer，不支援 AmneziaWG。不使用 `.conf` 檔案中的 DNS 等其他設定。隧道位址最多包含一個 IPv4 和一個 IPv6 位址；MTU 為 576–65472 位元組（有 IPv6 時至少 1280）；保活間隔為 0–65535 秒；`reserved` 為三個位元組，可寫成 `1,2,3` 或 base64。
 
 
 ## 新增訂閱 {#lite-task-subscription}
@@ -86,5 +99,13 @@ lastUpdated: false
 3. 選取**複製連結**或掃描 QR code。如果無法複製，可選取顯示的連結手動複製。
 
 此處不提供訂閱節點的分享連結。連結過長而無法產生 QR code 時，複製連結即可。分享連結包含連線憑證，請僅傳給預期的接收人。
+
+
+## 登出 doona lite {#lite-task-sign-out}
+
+1. 按側欄底部的代理狀態與位址。
+2. 選取**登出**。如有未儲存的草稿，doona 會先詢問是否放棄。
+
+密碼工作階段也會在後端結束。貼上的 Token 僅從目前瀏覽器移除，在後端仍然有效。
 
 </div>

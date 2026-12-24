@@ -35,14 +35,17 @@ Press `g`, then a page letter within 800 ms, to open that page. For example, `g`
 | Search, `Ctrl K` or `⌘K` | Find pages, settings and actions. Selecting a result opens its destination. |
 | **Refresh** or `r` | Reread displayed data; **Data refreshed.** confirms completion. Does not write configuration or reload honk. |
 | **Reload honk** | Request a configuration reload after confirmation; see [reload requirements](feature-requirements.md#req-reload-suspend). |
+| **Switch configuration** | Switch to a saved or recent backup, save the running configuration under a name, or open **All backups**. Needs honk v0.1.0-beta.8 or later; see [backups](feature-requirements.md#req-revisions). |
 | Held-rule count | Apply the rules you have held; see [held rules](routing.md#held-rules). |
 | **Theme**, **Language**, **Palette** | Change the interface's appearance or language. |
 
 The held-rule apply button reports the rule count; its label includes the file count for writes to more than one file. Applying held rules and reloading honk disable each other while either action is running.
 
+A backup chosen in **Switch configuration** is applied at once, and the notification offers **Switch back to backup**. doona asks first if the config file has unsaved changes or the running configuration is not backed up.
+
 When the theme follows the system, the theme button selects the opposite color scheme; pressing it again returns to **System**. The **Palette** menu ends with **Appearance settings**, which opens the Appearance tab containing **Wordmark**.
 
-Select the backend indicator in the sidebar to inspect the connection and engine version. Its popover also shows the API, **Backend URL** and saved profile, if any. **Edit backend** opens backend settings; **About doona** opens version details.
+Select the backend indicator in the sidebar to see the connection, engine version, **Backend URL** and profile, followed by this session's notifications, newest first; a failed one has **Copy error**. **Edit backend** opens backend settings; **About doona** opens version details.
 
 
 ## Use panels {#panels}

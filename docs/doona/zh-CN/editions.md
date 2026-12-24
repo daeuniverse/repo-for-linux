@@ -11,7 +11,7 @@ lastUpdated: false
 
 doona lite 用于配置节点、订阅、策略组、路由、DNS 与全局设置。需要任务专用表单、手动节点分享与配置草稿确认流程，且无需流量页面时，可选择 lite。
 
-honk 也提供 Clash 兼容 API，供 zashboard 等 Clash 仪表盘使用；doona 不使用此 API（见 honk 的 [Clash API 设置](/zh-CN/honk/configuration#启用-clash-api、缓存文件与首包保留-udp)）。
+honk 也提供 Clash 兼容 API，供 zashboard 等 Clash 仪表盘使用；doona 不使用此 API（见 honk 的 [Clash API 设置](/zh-CN/honk/configuration#clash-api)）。
 
 
 ## 功能比较 {#editions-compare}

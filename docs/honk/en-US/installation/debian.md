@@ -4,7 +4,7 @@ Install honk from the Dae Universe repository on Debian, Ubuntu and other APT-ba
 
 If sudo is configured for your account, use the sudo tab. If you are already in a root shell, use the root tab.
 
-These steps need systemd and Linux 6.12 or later. Check the kernel version with `uname -r`; the [kernel requirements](../how-to-start.md#linux-kernel-requirements) list the rest.
+These steps need systemd and Linux 6.12 or later. Check the kernel version with `uname -r`; the [kernel requirements](../how-to-start.md#kernel-prerequisites-and-runtime-details) list the rest.
 
 ## 1. Install `curl`
 

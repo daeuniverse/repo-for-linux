@@ -7,7 +7,7 @@ lastUpdated: false
 
 # 在 OpenWrt 上安裝 {#title-在-openwrt-上安裝}
 
-在 OpenWrt 路由器上安裝 doona v0.1.0-rc.6 和 honk。所有命令均在路由器的 root shell 中執行，安裝期間保持同一 shell。
+在 OpenWrt 路由器上安裝 doona v0.1.0-rc.10 和 honk。所有命令均在路由器的 root shell 中執行，安裝期間保持同一 shell。
 
 ## 從 daeuniverse 軟體源快速安裝 {#從-daeuniverse-軟體源快速安裝}
 
@@ -37,7 +37,7 @@ opkg install curl ca-bundle
 
 :::
 
-核心、BTF、cgroup 和核心模組要求見 honk 的 [Linux 核心要求](/zh-TW/honk/how-to-start#linux-核心要求)和 [OpenWrt 安裝](/zh-TW/honk/how-to-start#openwrt)。有對應的 doona 套件，不代表路由器可以執行 honk。
+核心、BTF、cgroup 和核心模組要求見 honk 的 [Linux 核心要求](/zh-TW/honk/how-to-start#核心前提與執行細節)和 [OpenWrt 安裝](/zh-TW/honk/how-to-start#openwrt)。有對應的 doona 套件，不代表路由器可以執行 honk。
 
 ## 2. 下載並驗證 doona {#openwrt-packages}
 
@@ -50,13 +50,13 @@ opkg install curl ca-bundle
 ```sh
 mkdir -p /tmp/doona
 cd /tmp/doona
-BASE=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.6
+BASE=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.10
 ```
 
 ::: code-group
 
 ```sh [apk]
-FILE=doona-0.1.0_rc6-r1.apk
+FILE=doona-0.1.0_rc10-r1.apk
 curl -fL -O "$BASE/$FILE" -O "$BASE/doona-openwrt.adb" \
   -O "$BASE/doona-openwrt.pem" -O "$BASE/SHA256SUMS"
 awk -v file="$FILE" '$2 == file' SHA256SUMS | sha256sum -c -
@@ -65,7 +65,7 @@ awk '$2 == "doona-openwrt.pem"' SHA256SUMS | sha256sum -c -
 ```
 
 ```sh [opkg]
-FILE=doona_0.1.0-rc.6-1_all.ipk
+FILE=doona_0.1.0-rc.10-1_all.ipk
 curl -fL -O "$BASE/$FILE" -O "$BASE/SHA256SUMS"
 awk -v file="$FILE" '$2 == file' SHA256SUMS | sha256sum -c -
 ```
@@ -114,8 +114,8 @@ ls -l /usr/share/doona/index.html
 
 | 套件 | apk 檔名 | opkg 檔名 |
 | --- | --- | --- |
-| `doona-fonts` | `doona-fonts-0.1.0_rc6-r1.apk` | `doona-fonts_0.1.0-rc.6-1_all.ipk` |
-| `doona-precompressed` | `doona-precompressed-0.1.0_rc6-r1.apk` | `doona-precompressed_0.1.0-rc.6-1_all.ipk` |
+| `doona-fonts` | `doona-fonts-0.1.0_rc10-r1.apk` | `doona-fonts_0.1.0-rc.10-1_all.ipk` |
+| `doona-precompressed` | `doona-precompressed-0.1.0_rc10-r1.apk` | `doona-precompressed_0.1.0-rc.10-1_all.ipk` |
 
 使用 apk 時，將安裝命令中的 `doona` 改為所選套件名後執行。使用 opkg 時，將 `FILE` 設為所選檔名，再執行安裝命令。
 

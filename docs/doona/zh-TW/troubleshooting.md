@@ -24,9 +24,12 @@ lastUpdated: false
 
 開啟**系統狀態**，閱讀**未開啟的功能**。doona 依後端宣告的能力，以及目前來源檔案或記錄狀態，決定提供哪些操作。
 
+因功能未開啟而缺少資料的頁面或卡片也會指出缺少的功能和原因，並提供**開啟方法**或連結。
+
 | 受影響的操作 | 檢查與處理 |
 | --- | --- |
-| 編輯檔案、規則或出站模式 | 依[組態條件](feature-requirements.md#req-config-edit)檢查；來源檔案的標記見[唯讀檔案](#read-only)。 |
+| 編輯檔案或規則 | 依[組態條件](feature-requirements.md#req-config-edit)檢查；來源檔案的標記見[唯讀檔案](#read-only)。 |
+| 切換出站模式 | 依[出站模式條件](feature-requirements.md#req-outbound-mode)檢查。 |
 | 新增節點或訂閱 | 依[節點管理條件](feature-requirements.md#req-nodes)檢查。 |
 | 重新整理訂閱或測量延遲 | 檢查[重新整理條件](feature-requirements.md#req-subscription-refresh)或[探測條件](feature-requirements.md#req-probes)。 |
 | 選擇群組內成員或編輯群組 | 兩種操作分別受[選擇條件](feature-requirements.md#req-group-selection)和[編輯條件](feature-requirements.md#req-group-edit)限制。 |
@@ -38,9 +41,11 @@ lastUpdated: false
 
 開啟**組態** → **設定檔**，檢查來源檔案的標記或診斷。完整的權限與檔案系統規則見 [doona 可以修改什麼](what-doona-can-change.md)及[組態條件](feature-requirements.md#req-config-edit)。
 
+監聽器金鑰會使檔案文字變成唯讀，但仍可做[部分單項修改](what-doona-can-change.md#組態來源為何唯讀)。要恢復文字編輯，將金鑰移到單獨的引入檔案，重新啟動 honk 後重新開啟組態頁。
+
 完整的拒絕代碼及各自保護的內容見 honk 的[設定來源、驗證與操作](/zh-TW/honk/reference/api#設定來源、驗證與操作)。
 
-結果未知時，先檢查目前來源內容，再決定是否重新寫入。已受理的匯入或復原操作，可在**備份與修訂**中重新開啟該操作。若對話框仍提示結果未知，按其中的**重新整理**查詢原操作。未收到回應不代表寫入失敗。
+結果未知時，先檢查目前來源內容，再決定是否重新寫入。已受理的匯入或復原操作，可在**備份**中重新開啟該操作。若對話框仍提示結果未知，按其中的**重新整理**查詢原操作。未收到回應不代表寫入失敗。
 
 
 ## 套用時顯示未寫入，並列出 `global.nfqueue_enable` 需要重新啟動 {#nfqueue-restart}
@@ -78,6 +83,7 @@ honk 的[設定管理的信任邊界](/zh-TW/honk/reference/experimental#設定�
 | `authentication_required` | 使用該後端設定的身分驗證方式重新登入。 |
 | 設定管理員時出現 `permission_denied` | 檢查[設定條件](feature-requirements.md#req-sign-in)允許的用戶端位址。 |
 | 透過主機名稱或其他來源存取時出現網路錯誤或 HTTP 403 | 先檢查是否能連線，再依[主機名稱與來源存取](install.md#other-origin)檢查。 |
+| HTTPS 頁面無法連線 HTTP 後端 | 在 honk 組態的 `experimental.native_api` 下加入 `allow_origins: '<本站來源>'` 並重新啟動 honk，再使用 Chrome 或 Edge，並允許此網站存取區域網路。 |
 | API 可存取，但受保護操作被拒絕 | 檢查該操作的[功能條件](feature-requirements.md)，包括憑證與寫入權限。 |
 
 ### 重設遺忘的管理員密碼 {#重設遺忘的管理員密碼}
@@ -145,7 +151,7 @@ honk-core --data-dir /var/lib/honk admin reset
 
 ## honk 拒絕目前核心或編譯路由失敗 {#honk-拒絕目前核心或編譯路由失敗}
 
-檢查 honk 的 [Linux 核心要求](/zh-TW/honk/how-to-start#linux-核心要求)和[常見問題](/zh-TW/honk/how-to-start#常見問題)。報告 verifier 失敗時，保留完整的 verifier 日誌。
+檢查 honk 的 [Linux 核心要求](/zh-TW/honk/how-to-start#核心前提與執行細節)和[常見問題](/zh-TW/honk/how-to-start#常見問題)。報告 verifier 失敗時，保留完整的 verifier 日誌。
 
 ## LAN 流量沒有按預期路由 {#lan-流量沒有按預期路由}
 
@@ -157,7 +163,8 @@ honk-core --data-dir /var/lib/honk admin reset
 | --- | --- |
 | **連線** | 清除篩選，閱讀可見範圍或截斷提示。檢查[連線涵蓋範圍](feature-requirements.md#req-connections)；缺少記錄不能證明流量已停止。 |
 | **分流**或規則命中記錄 | 檢查[流程記錄](feature-requirements.md#req-flows)。 |
-| **解析記錄**或 DNS 統計 | 檢查 [DNS 記錄](feature-requirements.md#req-dns-log)。 |
+| **解析記錄** | 檢查 [DNS 記錄](feature-requirements.md#req-dns-log)。 |
+| **DNS 統計** | 沒有解析記錄時，只有快取和 honk 的計數器有資料。檢查 [DNS 記錄](feature-requirements.md#req-dns-log)。 |
 | **日誌** | 檢查[日誌記錄](feature-requirements.md#req-logs)。記錄開始前的啟動訊息不會補錄，須從服務日誌查看。 |
 | **事件** | 檢查[事件可用條件](feature-requirements.md#req-events)和目前種類篩選。 |
 
@@ -178,6 +185,6 @@ honk-core --data-dir /var/lib/honk admin reset
 
 按失敗提示中的**複製錯誤**，或在**設定** → **關於**按**複製最近錯誤**。報告中註明嘗試的操作及正在運作的引擎和介面版本。重新載入頁面會清空記憶體中的錯誤歷史，請先複製錯誤。
 
-歷史最多保留 20 筆錯誤。複製內容包括可用的請求方法與路徑、狀態、錯誤代碼及請求 ID。請求本文和組態文字不會保留，識別出的秘密欄位會被遮蔽。複製入口見[關於](config-and-settings.md#settings-page)。
+歷史最多保留 20 筆錯誤。複製內容包括可用的請求方法、後端 API 路徑、狀態、錯誤代碼及請求 ID。複製會省略請求本文、組態文字和分享連結，不包含後端 API 以外位址的路徑，並遮蔽識別出的秘密欄位。複製入口見[關於](config-and-settings.md#settings-page)。
 
 </div>

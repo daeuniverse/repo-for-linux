@@ -11,7 +11,7 @@ Check the gateway and browser before installing doona and honk. For an individua
 
 ## Gateway {#gateway}
 
-Follow honk's [Linux kernel requirements](/honk/how-to-start#linux-kernel-requirements) and [bpffs setup](/honk/how-to-start#bpffs) before starting the backend. Keep console access or another way into the gateway for the first real start: honk changes its networking.
+Follow honk's [Linux kernel requirements](/honk/how-to-start#kernel-prerequisites-and-runtime-details) and [bpffs setup](/honk/how-to-start#bpffs) before starting the backend. Keep console access or another way into the gateway for the first real start: honk changes its networking.
 
 ## honk version {#honk-version}
 

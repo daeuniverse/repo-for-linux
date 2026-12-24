@@ -25,7 +25,7 @@ These keys set download routes and subscription defaults. See honk's [assets fie
 
 ## Recording permissions {#recording-permissions}
 
-`record_traffic` and `record_memory` feed the traffic and memory charts on Activity and System status. `record_flows` feeds Routing log and recorded rule hits, `record_logs` feeds Logs, and `record_dns_log` feeds the DNS resolution log. See honk's [shared sampling and optional history](/honk/reference/experimental#shared-sampling-and-optional-history) for recorder permission and demand semantics.
+`record_traffic` and `record_memory` feed the traffic and memory charts on Activity and System status. `record_flows` feeds Routing log and recorded rule hits, `record_logs` feeds Logs, and `record_dns_log` feeds the DNS resolution log. The traffic usage cards (**Today's usage**, **Daily usage**, **Usage by hour**) need honk v0.1.0-beta.8 or later. See honk's [shared sampling and optional history](/honk/reference/experimental#shared-sampling-and-optional-history) for recorder permission and demand semantics.
 
 ## Health checks {#health-checks}
 
@@ -45,11 +45,11 @@ See honk's [global fields](/honk/reference/global#fields) and [warm-up and dial 
 
 ## Accepted without runtime effect {#accepted-without-runtime-effect}
 
-honk accepts some compatibility fields without a runtime consumer. See honk's [global fields](/honk/reference/global#fields).
+honk accepts some compatibility fields without a runtime consumer. See honk's [global fields](/honk/reference/global#fields). When honk reports settings it skipped or only partly applied, Configuration lists them as diagnostics; see [edit a configuration file](config-and-settings.md#edit-source).
 
 ## DNS listener and Clash compatibility {#dns-listener-and-clash-compatibility}
 
-See honk's [standalone DNS listener](/honk/reference/dns#standalone-listener-bind) and [`clash_api`](/honk/reference/experimental#clash-api). A Clash API secret makes its source read-only in doona.
+See honk's [standalone DNS listener](/honk/reference/dns#standalone-listener-bind) and [`clash_api`](/honk/reference/experimental#clash-api). A Clash API secret makes its source [read-only](what-doona-can-change.md#why-a-source-is-read-only) for text edits in doona.
 
 ## Runtime API fields, not DAE keys {#runtime-api-fields-not-dae-keys}
 

@@ -25,7 +25,7 @@ doona 需要 `experimental.native_api.enabled: true`、`listen` 位址，以及 
 
 ## 記錄權限 {#記錄權限}
 
-`record_traffic` 和 `record_memory` 提供活動與系統狀態頁的流量和記憶體圖表。`record_flows` 提供路由日誌和規則命中記錄，`record_logs` 提供日誌頁，`record_dns_log` 提供 DNS 解析日誌。記錄權限與按需語義見 honk 的[共用取樣與可選歷史](/zh-TW/honk/reference/experimental#共用取樣與可選歷史)。
+`record_traffic` 和 `record_memory` 提供活動與系統狀態頁的流量和記憶體圖表。流量用量卡片（**今日用量**、**每日用量**、**用量時段**）需要 honk v0.1.0-beta.8 或更新版本。`record_flows` 提供路由日誌和規則命中記錄，`record_logs` 提供日誌頁，`record_dns_log` 提供 DNS 解析日誌。記錄權限與按需語義見 honk 的[共用取樣與可選歷史](/zh-TW/honk/reference/experimental#共用取樣與可選歷史)。
 
 ## 健康檢查 {#健康檢查}
 
@@ -45,11 +45,11 @@ doona 在系統狀態中顯示已繫結介面和資料面詳細資訊，具體�
 
 ## 接受但沒有執行效果的欄位 {#接受但沒有執行效果的欄位}
 
-honk 接受部分相容欄位，但它們沒有執行階段消費者。見 honk 的[全域欄位](/zh-TW/honk/reference/global#欄位)。
+honk 接受部分相容欄位，但它們沒有執行階段消費者。見 honk 的[全域欄位](/zh-TW/honk/reference/global#欄位)。honk 回報略過或僅部分生效的設定時，組態頁會將它們列為診斷；見[編輯設定檔](config-and-settings.md#edit-source)。
 
 ## DNS 監聽與 Clash 相容設定 {#dns-監聽與-clash-相容設定}
 
-見 honk 的[獨立 DNS 監聽](/zh-TW/honk/reference/dns#獨立-listener-bind)和 [`clash_api`](/zh-TW/honk/reference/experimental#clash-api)。宣告 Clash API 密鑰會使對應來源在 doona 中變成唯讀。
+見 honk 的[獨立 DNS 監聽](/zh-TW/honk/reference/dns#獨立-listener-bind)和 [`clash_api`](/zh-TW/honk/reference/experimental#clash-api)。宣告 Clash API 密鑰會使對應來源在 doona 中[唯讀](what-doona-can-change.md#組態來源為何唯讀)，無法編輯文字。
 
 ## 執行期 API 欄位，不是 DAE 鍵 {#執行期-api-欄位不是-dae-鍵}
 

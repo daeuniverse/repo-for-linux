@@ -27,7 +27,20 @@ lastUpdated: false
 3. 核对识别出的节点，修正无效行。
 4. 导入一个节点时，选择**添加**；多个节点则选择**添加 N 个节点**。此操作会立即写入并应用。随后检查节点是否出现在列表中。
 
-无法导入时，查看[节点要求](feature-requirements.md#req-nodes)与[语法校验](feature-requirements.md#req-validation)。
+在**节点**页，手动添加的节点归入**手动添加**，内置的 `direct` 和 `block` 节点归入**内置**，订阅节点归入各自订阅。无法导入时，查看[节点要求](feature-requirements.md#req-nodes)与[语法校验](feature-requirements.md#req-validation)。
+
+
+## 添加或编辑 WireGuard 节点 {#lite-task-wireguard}
+
+WireGuard 节点需要 honk v0.1.0-beta.8 或更高版本，以及可写的配置。
+
+1. 在**节点**页选择**添加节点**，选择**手动填写**，将**协议**设为 **WireGuard**。
+2. 将服务器的 `.conf` 文件粘贴到 **WireGuard 配置**以填写字段，或输入**名称**、**服务器地址**、**服务器端口**、**私钥**、**公钥**、**隧道地址**，以及服务器提供时的**预共享密钥**。**高级选项**显示 `allowedips`、`mtu`、`keepalive`、`reserved` 和 `tcp_congestion_control`。
+3. 选择**添加**。节点会立即写入并应用；确认它出现在列表中。
+
+要修改手动添加的 WireGuard 节点，在它的**操作**菜单中选择**编辑**，再点击**保存**。修改立即应用。
+
+每个节点只有一个 peer，不支持 AmneziaWG。不使用 `.conf` 文件中的 DNS 等其他设置。隧道地址最多包含一个 IPv4 和一个 IPv6 地址；MTU 为 576–65472 字节（有 IPv6 时至少 1280）；保活间隔为 0–65535 秒；`reserved` 为三个字节，可写作 `1,2,3` 或 base64。
 
 
 ## 添加订阅 {#lite-task-subscription}
@@ -86,5 +99,13 @@ lastUpdated: false
 3. 选择**复制链接**或扫描二维码。如果无法复制，可选中显示的链接手动复制。
 
 此处不提供订阅节点的分享链接。链接过长而无法生成二维码时，复制链接即可。分享链接包含连接凭据，请仅发给预期的接收人。
+
+
+## 退出 doona lite {#lite-task-sign-out}
+
+1. 点击侧栏底部的代理状态与地址。
+2. 选择**退出登录**。如有未保存的草稿，doona 会先询问是否放弃。
+
+密码会话也会在后端结束。粘贴的 Token 仅从当前浏览器移除，在后端仍然有效。
 
 </div>

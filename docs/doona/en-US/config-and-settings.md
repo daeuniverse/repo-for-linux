@@ -19,7 +19,7 @@ Open **Configuration** from the Settings hub. Check the [editing requirements](f
 | **Modules** | Find a configuration section and use **Open page** to reach its editor. |
 | **Global settings** | Change offered global fields through a form. |
 | **Config files** | Read or edit a whole source file and inspect its diagnostics. |
-| **Backups and revisions** | Export configuration, import server files or restore a stored revision. See [availability](feature-requirements.md#req-revisions). |
+| **Backups** | Save, name or switch configuration backups, export configuration, import server files or check an unconfirmed operation. See [availability](feature-requirements.md#req-revisions). |
 
 **Config version** identifies the accepted configuration; the adjacent status reports diagnostics. **Listener secret values are redacted** means the returned text hides those values. **Modules** opens by default; source links and a missing main-source body open **Config files**. **Global settings** appears only for engines whose settings doona supports.
 
@@ -33,8 +33,8 @@ For subscriptions, use [Nodes](routing.md#nodes). For group membership, use [Pol
 1. Open **Config files** and select a file from **Config file**.
 2. Check its badge before editing. If it is read-only, follow [source permissions and refusal reasons](troubleshooting.md#read-only).
 3. Edit the text. **Not applied** marks a draft; **Cancel** discards it.
-4. Choose **Validate** when offered, then review the diagnostics. Use **Go** to reach a line or **Open** to inspect another file. See [validation requirements](feature-requirements.md#req-validation).
-5. Choose **Apply** and wait for the result. On success, the notice names the written file and confirms the reload. For an unsuccessful or unconfirmed operation, read the notice before sending another change.
+4. Choose **Validate** when offered, then review the diagnostics. The button at the end of a row goes to its line or opens its file. See [validation requirements](feature-requirements.md#req-validation).
+5. Choose **Apply**, check the changed lines under **Changes to {file}**, and choose **Apply** again to write and reload; closing the dialog keeps the draft. The notice names the written file and confirms the reload. If the operation fails or its result is unknown, read the notice before sending another change.
 
 Reloading or closing the page loses an unapplied draft. Diagnostics distinguish the accepted configuration from the current draft; typing starts a new draft check when validation is available.
 
@@ -42,7 +42,9 @@ The file picker identifies **Main**, **Include**, **Subscription** and **Generat
 
 Diagnostics for the accepted configuration remain until draft validation completes. Applying a change or receiving a new accepted generation clears previous validation results. An empty level filter returns to **All**. Older validation links open diagnostics on **Config files**.
 
-If the file changes while you edit, saving pauses. Review that change before choosing **Keep changes**, which lets your draft replace the newer file, then **Apply**. Choose **Cancel** to discard your draft and use the newer text.
+When honk reports them, diagnostics also warn about settings it skipped or only partly applied (`{setting} is skipped`, `{setting} is only partly applied`), with the source line. A report lists at most 128 of these; when some are left out, the warning count ends in `+`.
+
+If the file changes while you edit, saving pauses. Review that change before choosing **Keep changes**, which lets your draft replace the newer file; then choose **Apply** and confirm the changed lines. Choose **Cancel** to discard your draft and use the newer text.
 
 A restart-required notice means honk refused the edit. Follow the [restart-only settings](what-doona-can-change.md#restart-global) procedure instead of repeatedly applying it.
 
@@ -59,24 +61,30 @@ A restart-required notice means honk refused the edit. Follow the [restart-only 
 2. Change the offered fields, following their units and ranges. Use the [configuration reference](configuration.md#config) to check a key's meaning; resolve duplicate entries in **Config files**.
 3. Choose **Write and reload**, or **Discard changes** to drop the draft. Check the result before leaving.
 
+If the file changes on disk while a global settings draft is open, **Write and reload** is disabled. Choose **Keep changes** to move your draft onto the current file, then **Write and reload**; the two versions are not merged. **Keep changes** is offered only when the file still has the same global section, or still has none, and none of your edited keys occurs twice there. Otherwise choose **Discard changes** and edit the current values.
+
 If writing succeeds but doona cannot read back the new configuration, it keeps the draft and offers **Retry**.
 
 The picker includes global sections in main and include files; a main file without one can receive a new section. **Not set** uses the engine default. Clearing a numeric field leaves it unset; integer fields reject decimal points, and ports display ungrouped numbers such as `8080`.
 
 Stored subscription bodies use the state database described in the [configuration reference](configuration.md#config). Separate `.sub` files are legacy storage; see [honk’s subscription reference](/honk/reference/subscription#fetch-persistence-and-recovery) for startup migration.
 
-### Export or restore configuration {#export-or-restore-configuration}
+### Back up, switch or restore configuration {#back-up-switch-or-restore-configuration}
 
-Open **Backups and revisions**, then choose the task:
+Configuration backups, including saving, naming, switching, export and import, need honk v0.1.0-beta.8 or later. When the backend can switch backups, **Switch configuration** in the top bar lists all named backups, then recent unnamed ones up to five entries in total. Choosing one switches at once if the running configuration is backed up and no config file has an unsaved draft, and the notice offers **Switch back to backup …**; otherwise a confirmation opens. The menu also has **All backups**, which opens the **Backups** tab, and, when offered, **Save current configuration as…**.
+
+Open **Backups** to work with stored backups:
 
 | Task | Action |
 | --- | --- |
+| Save the running configuration | When offered, choose **Back up now**, enter **Name** and choose **Save**. |
+| Name or rename a backup | When the backend names backups, choose **Rename** in its row, or select it and edit **Name** in **Backup details**. A name used by another backup is refused. Naming an older backup while the running configuration has no name also saves that one as **Current configuration**. |
+| Switch to an earlier backup | Choose **Switch** in its row and confirm. To compare first, select the backup: **Backup details** shows **Changes on switching** when the backend names backups, and has its own **Switch** button. A switch validates the backup, applies it immediately and records it as a new backup. |
 | Download accepted configuration | Choose **Export configuration**. Review credentials before sharing the download. |
 | Replace database configuration with server files | Choose **Import server files**, review the confirmation and confirm. This reads honk's startup file tree; it is not a local file upload. |
-| Restore a recorded revision | Open the revision, review its metadata and sources, then choose **Restore revision** and confirm. |
-| Check an unconfirmed import or restore | Use **Refresh** to check the accepted operation before starting another write. |
+| Check an unconfirmed import or switch | Use **Refresh** to check the accepted operation before starting another write. |
 
-Review the revision’s source SHA-256 values before restoring it. If the database head changes during import or restore, review and confirm the replacement again.
+Review a backup’s **Sources** SHA-256 values before switching. If the latest backup changes during an import or switch, review and confirm again. The **Backups** help shows how many backups the backend keeps; the oldest are removed first. If writes are refused because the running configuration and the latest backup are not synchronized, switch to the latest backup and retry.
 
 To download only the selected source text, use **Download source file** on **Config files**. Review that file before sharing it too. See [backup and revision requirements](feature-requirements.md#req-revisions) for the available operations and export limits.
 
@@ -97,7 +105,7 @@ Switching profiles or confirming a profile dialog discards unsaved address and t
 
 Selecting another profile saves the choice and reloads immediately. Confirming **Add profile**, **Rename profile** or **Delete profile** also reloads; a new profile starts with demo data.
 
-A pairing link fills **Backend URL** and **Token**; they take effect after **Save**. Save changes this browser’s profile, not honk’s configuration. For test or sign-in failures, see [sign-in troubleshooting](troubleshooting.md#sign-in).
+A pairing link fills **Backend URL** and **Token**; they take effect after **Save**. Saving an address you typed changes the active profile. A pairing link for a different address leaves that profile alone: saving creates a profile named after the host, or updates the one with that address, and switches to it. **Save** changes this browser’s profiles, not honk’s configuration. For test or sign-in failures, see [sign-in troubleshooting](troubleshooting.md#sign-in).
 
 
 ### Change temporary runtime options {#runtime-options}

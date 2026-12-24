@@ -7,7 +7,7 @@ lastUpdated: false
 
 # Install on OpenWrt {#title-install-on-openwrt}
 
-Install doona v0.1.0-rc.6 and honk on an OpenWrt router. Run every command in a root shell on the router and keep the same shell open throughout the installation.
+Install doona v0.1.0-rc.10 and honk on an OpenWrt router. Run every command in a root shell on the router and keep the same shell open throughout the installation.
 
 ## Quick install from the daeuniverse feed {#quick-install-from-the-daeuniverse-feed}
 
@@ -37,7 +37,7 @@ opkg install curl ca-bundle
 
 :::
 
-For kernel, BTF, cgroup and kernel-module requirements, use honk's [Linux kernel requirements](/honk/how-to-start#linux-kernel-requirements) and [OpenWrt installation](/honk/how-to-start#openwrt). A matching doona package does not establish that the router can run honk.
+For kernel, BTF, cgroup and kernel-module requirements, use honk's [Linux kernel requirements](/honk/how-to-start#kernel-prerequisites-and-runtime-details) and [OpenWrt installation](/honk/how-to-start#openwrt). A matching doona package does not establish that the router can run honk.
 
 ## 2. Download and verify doona {#openwrt-packages}
 
@@ -50,13 +50,13 @@ Download into `/tmp/doona` and choose the package format used by the firmware. T
 ```sh
 mkdir -p /tmp/doona
 cd /tmp/doona
-BASE=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.6
+BASE=https://github.com/Zakkaus/doona/releases/download/v0.1.0-rc.10
 ```
 
 ::: code-group
 
 ```sh [apk]
-FILE=doona-0.1.0_rc6-r1.apk
+FILE=doona-0.1.0_rc10-r1.apk
 curl -fL -O "$BASE/$FILE" -O "$BASE/doona-openwrt.adb" \
   -O "$BASE/doona-openwrt.pem" -O "$BASE/SHA256SUMS"
 awk -v file="$FILE" '$2 == file' SHA256SUMS | sha256sum -c -
@@ -65,7 +65,7 @@ awk '$2 == "doona-openwrt.pem"' SHA256SUMS | sha256sum -c -
 ```
 
 ```sh [opkg]
-FILE=doona_0.1.0-rc.6-1_all.ipk
+FILE=doona_0.1.0-rc.10-1_all.ipk
 curl -fL -O "$BASE/$FILE" -O "$BASE/SHA256SUMS"
 awk -v file="$FILE" '$2 == file' SHA256SUMS | sha256sum -c -
 ```
@@ -114,8 +114,8 @@ Choose [optional assets](install.md#doona) only if you need them. Download the c
 
 | Package | apk filename | opkg filename |
 | --- | --- | --- |
-| `doona-fonts` | `doona-fonts-0.1.0_rc6-r1.apk` | `doona-fonts_0.1.0-rc.6-1_all.ipk` |
-| `doona-precompressed` | `doona-precompressed-0.1.0_rc6-r1.apk` | `doona-precompressed_0.1.0-rc.6-1_all.ipk` |
+| `doona-fonts` | `doona-fonts-0.1.0_rc10-r1.apk` | `doona-fonts_0.1.0-rc.10-1_all.ipk` |
+| `doona-precompressed` | `doona-precompressed-0.1.0_rc10-r1.apk` | `doona-precompressed_0.1.0-rc.10-1_all.ipk` |
 
 For apk, repeat the install command with the chosen package name instead of `doona`. For opkg, set `FILE` to the chosen filename and repeat the install command.
 

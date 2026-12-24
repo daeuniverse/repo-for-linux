@@ -11,7 +11,7 @@ lastUpdated: false
 
 ## 閘道器 {#閘道器}
 
-啟動後端前，按 honk 的 [Linux 核心要求](/zh-TW/honk/how-to-start#linux-核心要求)和 [bpffs 設定](/zh-TW/honk/how-to-start#bpffs)操作。首次啟動實際後端時，保留主控台或其他連線閘道器的方式，因為 honk 會修改閘道器的網路設定。
+啟動後端前，按 honk 的 [Linux 核心要求](/zh-TW/honk/how-to-start#核心前提與執行細節)和 [bpffs 設定](/zh-TW/honk/how-to-start#bpffs)操作。首次啟動實際後端時，保留主控台或其他連線閘道器的方式，因為 honk 會修改閘道器的網路設定。
 
 ## honk 版本 {#honk-version}
 

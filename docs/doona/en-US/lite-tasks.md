@@ -27,7 +27,20 @@ Node imports use the immediate apply flow described below. See [What doona can c
 3. Check the recognized nodes and correct invalid lines.
 4. Select **Add** for one node or **Add N nodes** for several. This writes and applies the nodes immediately; check that they appear in the list.
 
-See [node requirements](feature-requirements.md#req-nodes) and [syntax validation](feature-requirements.md#req-validation) if import is unavailable.
+On **Nodes**, manual nodes are grouped under **Manually added**, built-in `direct` and `block` nodes under **Built-in**, and subscription nodes under their subscription. See [node requirements](feature-requirements.md#req-nodes) and [syntax validation](feature-requirements.md#req-validation) if import is unavailable.
+
+
+## Add or edit a WireGuard node {#lite-task-wireguard}
+
+WireGuard nodes need honk v0.1.0-beta.8 or later and a writable configuration.
+
+1. On **Nodes**, select **Add node**, choose **Enter manually**, and set **Protocol** to **WireGuard**.
+2. Paste the server's `.conf` file into **WireGuard configuration** to fill the fields, or enter **Name**, **Server address**, **Server port**, **Private key**, **Public key**, **Tunnel address** and, if supplied, **Pre-shared key**. **Advanced options** shows `allowedips`, `mtu`, `keepalive`, `reserved` and `tcp_congestion_control`.
+3. Select **Add**. The node is written and applied immediately; check that it appears in the list.
+
+To change a manually added WireGuard node, choose **Edit** in its **Actions** menu, then select **Save**. The change is applied at once.
+
+A node has one peer; AmneziaWG is not supported. DNS and other settings in a `.conf` file are not used. A tunnel address holds at most one IPv4 and one IPv6 address; MTU is 576–65472 bytes (at least 1280 with IPv6); keepalive is 0–65535 seconds; reserved is three bytes as `1,2,3` or base64.
 
 
 ## Add a subscription {#lite-task-subscription}
@@ -86,5 +99,13 @@ Restart-only settings show read-only values with a **Copy** button for the confi
 3. Select **Copy link** or scan the QR code. If copying is unavailable, select and copy the displayed link.
 
 Subscription nodes do not expose share links here. If a link is too long for a QR code, copy the link. Share links contain connection credentials; share them only with intended recipients.
+
+
+## Sign out of doona lite {#lite-task-sign-out}
+
+1. Select the proxy status and address at the bottom of the sidebar.
+2. Select **Sign out**. If a draft is unsaved, doona asks before discarding it.
+
+A password session also ends on the backend. A pasted token is removed only from this browser and stays valid on the backend.
 
 </div>
