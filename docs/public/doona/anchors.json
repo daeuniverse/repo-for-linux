@@ -50,6 +50,7 @@
   "rules": "routing",
   "dns-rules": "routing",
   "service-rules": "routing",
+  "device-scope": "routing",
   "add-rule": "routing",
   "held-rules": "routing",
   "trace": "routing",
@@ -64,6 +65,7 @@
   "one-site": "common-tasks",
   "domain-family": "common-tasks",
   "device-bypass": "common-tasks",
+  "limit-devices": "common-tasks",
   "group-node": "common-tasks",
   "subscription": "common-tasks",
   "global-mode": "common-tasks",
@@ -131,5 +133,13 @@
   "startup-preconnect": "what-doona-can-change",
   "proxy-chain": "routing",
   "group-exit": "routing",
-  "refresh-rejected": "troubleshooting"
+  "refresh-rejected": "troubleshooting",
+  "req-outbound-mode": "feature-requirements",
+  "req-exit-ip": "feature-requirements",
+  "req-traffic-usage": "feature-requirements",
+  "req-node-share-links": "feature-requirements",
+  "req-wireguard-nodes": "feature-requirements",
+  "req-dns-counters": "feature-requirements",
+  "lite-task-wireguard": "lite-tasks",
+  "lite-task-sign-out": "lite-tasks"
 }

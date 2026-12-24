@@ -20,6 +20,7 @@ Use the Routing hub to add node sources, choose how groups select nodes and deci
 | Test a node or group | [Nodes or Policies](#policies) | [Latency probes](feature-requirements.md#req-probes) |
 | Apply a template or edit rules | [Rules](#rules) | [Rules and templates](feature-requirements.md#req-rules) |
 | Add rules for common services | [Service rules](#service-rules) | [Rules and templates](feature-requirements.md#req-rules) |
+| Set a device proxy scope | [Device proxy scope](#device-scope) | [Rules and templates](feature-requirements.md#req-rules) |
 | Simulate a route | [Trace simulation](#trace) | [Routing trace](feature-requirements.md#req-routing-trace) |
 
 See [what doona can change](what-doona-can-change.md) for when a change takes effect. Open the help beside an unavailable control to find its reason.
@@ -31,9 +32,11 @@ Open **Nodes**. Select a source card to see its nodes; use the table's search an
 
 **Search nodes** searches every source; **Group** and **Protocol** filter the table. A reported stream transport appears after the protocol, while filtering still matches the protocol.
 
-Source cards show kind, state, node count, update times, expiry and usage. A quota meter appears when the backend reports an allowance. Expiry shows minutes, with seconds in its tooltip. Arrow keys move between cards. **Not fetched** means no successful fetch and no reported error; **Stale** means retained data needs updating. Empty file sources remain listed with their status.
+Source cards show kind, state, node count, update times, expiry and usage. A quota meter appears when the backend reports an allowance. Expiry shows minutes, with seconds in its tooltip. Arrow keys move between cards. **Not fetched** means no successful fetch and no reported error; **Stale** means retained data needs updating. Empty file sources remain listed with their status. The **Nodes** entry in the navigation shows a red dot while a subscription has expired, expires within three days or has used 90% of its traffic; opening **Nodes** clears it until a new reason appears. The source card tones its expiry date when it is within three days or past.
 
-**Latency** shows the lowest and highest latency and unavailable-node count. Compare **Latest latency** with **Moving average** and **Average of the last 10** when reported. **Group by** groups nodes by group or protocol and names unavailable or unmeasured nodes. Selecting a chart node opens it on **Nodes**.
+When the backend reports recent probes, the table has a sortable **Stability** column: successful probes out of the last ten. Phones omit the column; the node's details show **Stability**, **Jitter** and, when reported, **Recent latency**.
+
+**Latency** shows the lowest and highest latency and unavailable-node count. Compare **Latest latency** with **Moving average** and **Average of the last 10** when reported. **Group by** groups nodes by group, protocol or region and names unavailable or unmeasured nodes. Selecting a chart node opens it on **Nodes**.
 
 ### Add a subscription {#add-a-subscription}
 
@@ -46,9 +49,12 @@ Subscription URLs must use HTTP or HTTPS. doona adds `https://` to a URL without
 
 ### Add node links {#add-node-links}
 
-1. Choose **Paste node link**.
-2. For one link, enter **Name** and **Node link**. For several links, paste one per line and review the parsed names and errors.
-3. Confirm the addition and check the result. If some links fail, the dialog keeps them for correction.
+1. Choose **Add node**. The dialog opens on **Link**; **Manual** takes one node field by field, and [Proxy chain](#proxy-chain) is described below.
+2. Paste one link per line, up to 200. Each node is named after its link's `#fragment`, else its host; a repeated name gets a numeric suffix.
+3. On honk v0.1.0-beta.8 or later, a preview appears when you pause typing: whether each line imports, or why it is skipped. The preview writes nothing.
+4. Choose **Add** and check the result. If some links fail, the dialog keeps them for correction.
+
+On **Manual**, choose **Protocol** and fill **Server address**, **Port** and the protocol's fields; **Generated link** shows the result. WireGuard nodes need honk v0.1.0-beta.8 or later: fill **Private key**, **Public key** and **Tunnel address**, or paste a `.conf` file into **WireGuard configuration** to fill the fields (DNS and other settings are not used). A configuration with several peers or any AmneziaWG setting is refused. `wireguard://` and `wg://` links also work on **Link**. To change an existing node, choose **Edit…** in its **Node actions** menu (⋯); it edits the name and link, not separate fields.
 
 honk supports XHTTP over H2 for Trojan, VMess and VLESS links. `xhttp` and `splithttp` select this transport; see [honk’s XHTTP reference](/honk/reference/nodes#xhttp-over-h2) for supported modes, options and limits.
 
@@ -67,7 +73,7 @@ A chain's details list its hops from entry to exit with each hop's protocol and 
 ### Refresh or edit a subscription {#refresh-or-edit-a-subscription}
 
 1. Use the update action on its source card to fetch it now. The page's subscription update button refreshes all subscriptions.
-2. To change the URL or options, use the card's edit action. Change the offered fields, then choose **Apply**. If the card instead offers **Open config file**, edit the declaration there.
+2. To change the URL or options, use the card's edit action. Change the offered fields, then choose **Apply**. If the card instead offers **Open config file**, open the declaration there; edit a read-only source on disk.
 3. Use **Auto-update** to choose an interval. For **Custom**, enter a non-negative whole **Interval** and choose its **Unit**.
 4. If **Download route** appears, choose the route for fetching the subscription. It does not set the route for traffic using its nodes.
 
@@ -85,6 +91,10 @@ Use a source card's **More actions** menu to remove the source, then review the 
 
 For a node declared in configuration, use the row's edit or remove action when offered. If a declaration belongs to an include file and removal is unavailable, open that file in [Configuration](config-and-settings.md#edit-source).
 
+A listener secret in the main file limits these actions; see [why a source is read-only](what-doona-can-change.md#why-a-source-is-read-only).
+
+On honk v0.1.0-beta.8 or later, a node's **Node actions** menu (⋯) offers **Copy share link**. The link contains the node's credentials; share it only with intended recipients. Built-in outbounds have none, and a node that cannot be written as a link shows a refusal.
+
 Select rows with their checkboxes to work on several nodes at once. Every row can be selected, including subscription and include-file nodes. With a selection, **Test all** becomes **Test selected (N)** and tests only those nodes. **Remove selected (N)** counts only the manual nodes in the main configuration that you can remove; subscription and include-file nodes are never removed. One confirmation removes them one at a time and shows progress. Closing the dialog stops the remaining removals, and nodes that fail stay selected. `Ctrl A` or `⌘A` selects every listed row, `Shift` with `↑` or `↓` extends the selection, and `Esc` clears it. Changing the source, search or filters clears the selection.
 
 Renaming an inline node updates exact node filters, default and final members, group exits, proxy chain hops and DNS upstream detours in its declaring source. References from another source prevent renaming. doona does not remove a node that a group, proxy chain or DNS setting still uses; the refusal names them.
@@ -99,6 +109,10 @@ Open **Policies**. Each card represents a group; expand a folded card to see its
 **All**, **Manual** and **Automatic** filter groups by selection kind and show counts. The filter stays in the URL; opening a hidden group returns to **All**. Cards show the policy and available, unavailable and untested counts. Groups with more than 12 members offer **Filter nodes**, **Region**, **Sort** and **Available only**. Automatic groups start folded; pinned groups and groups opened by a link expand automatically.
 
 A nested group shows the parent’s latency sample for it, or the latency of the node its current selection resolves to.
+
+When the backend reports group deletion, a group's **More actions** menu offers **Delete group**. The confirmation removes the group from the file that defines it and reloads. If routing rules, the routing fallback, DNS upstreams, other groups, download routes or subscriptions still name the group, doona removes nothing and lists each one in the confirmation. A group declared more than once, or in a file the backend cannot change, is refused with the backend's reason.
+
+On honk v0.1.0-beta.8 or later, a group's **More actions** menu offers **Rename**. honk rewrites the group's declaration and the references to it, including routing rules, DNS `detour` settings and other groups. It refuses a taken or reserved name and then writes nothing.
 
 ### Choose a member {#choose-a-member}
 
@@ -120,6 +134,8 @@ For selections across restarts, see [persistence requirements](feature-requireme
 **Selection policy** recommends **Score**; new groups and the routing templates start with it. See honk's [group policies](/honk/reference/groups#policies) for Score, Load balance, `final` and nested-group semantics.
 
 Removing an explicit member does not exclude it if another filter still matches it. Change that filter too. For read-only fields, see [group editing requirements](feature-requirements.md#req-group-edit).
+
+A group in a file with a listener secret offers [fewer changes](what-doona-can-change.md#why-a-source-is-read-only).
 
 **Default member** appears only for manual selection and lists direct members. Choosing an automatic policy leaves the stored `default` unchanged. **Final outbound** offers `direct`, `block`, groups and nodes, excluding groups that would form a cycle. **None** removes the corresponding `default` or `final` setting.
 
@@ -202,7 +218,31 @@ Two services add more than one rule:
 - **Steam**: with an outbound other than `direct` or `block`, **Connect Steam downloads directly** adds `domain(geosite:steam@cn) -> direct` before the Steam rule.
 - **Telegram**: adds `dip(geoip:telegram)` with the same outbound, and the DNS request rule `qname(geosite: telegram) && qtype(https, svcb) -> reject` unless one exists, so Telegram connections do not bypass the proxy. When the DNS request rules are in another file, the dialog says so and leaves DNS unchanged.
 
-If doona cannot write the fallback's file, the dialog reports that rules cannot be added automatically. Add them in the configuration file instead, or see [rule requirements](feature-requirements.md#req-rules).
+If doona cannot write the fallback's file, the dialog reports **Rules cannot be added automatically. Add them in the configuration file.** Add them in the configuration file instead, or see [rule requirements](feature-requirements.md#req-rules). A file with a listener secret [takes no rule changes](what-doona-can-change.md#why-a-source-is-read-only).
+
+
+## Set a device proxy scope {#device-scope}
+
+**Device proxy scope** in the **Rules** → **Routing rules** toolbar limits which LAN devices may use the proxy. Choose one under **Devices that may use the proxy**:
+
+- **All devices**: no limit.
+- **Only the chosen devices**: everything else goes direct, including the gateway's own traffic.
+- **All except the chosen devices**: the chosen devices go direct.
+
+Devices that may use the proxy still follow the routing rules.
+
+For the last two choices, select devices in **Chosen devices**, which lists those in current connections, or enter an IP address, CIDR or MAC address in **Add a device** and choose **Add**. A MAC address works only for a device in the gateway's LAN segment. An IPv4 address does not cover the device's IPv6 traffic, so prefer the MAC address. Devices sent direct use their own DNS server, not the DNS rules here.
+
+Choose **Apply** to write and reload. doona writes `direct(must)` rules at the top of the routing block in the file that holds the fallback, ahead of all other routing rules. For example, **All except the chosen devices** with MAC address `00:00:5e:00:53:07` and IPv4 address `10.0.0.9` writes:
+
+```dae
+  mac('00:00:5e:00:53:07') -> direct(must)
+  sip(10.0.0.9) -> direct(must)
+```
+
+**Only the chosen devices** negates the conditions, as in `!sip(10.0.0.9) -> direct(must)`. **All devices** removes these rules. A routing template keeps them.
+
+**Apply** is unavailable when doona cannot write the fallback's file, or when the first listed routing rule is not the first rule in that file; the dialog states why. Edit the rules in the configuration file instead. A file with a listener secret [takes no rule changes](what-doona-can-change.md#why-a-source-is-read-only).
 
 
 ## Add or change an individual routing rule {#add-rule}
@@ -219,6 +259,8 @@ Switching from **Expression** to **Select** converts representable expressions i
 Use a row's **Edit rule** to change its condition or target, then **Save**. Use **Remove rule** and confirm to delete it. The fallback row supplies the target when no preceding rule matches.
 
 If you cannot edit or remove a rule in the list, use **Open config file** to edit its declaring file. This action also opens read-only sources at the rule’s line. Editing a fallback changes only its target.
+
+**Pause** works on a routing rule that has its own line in a writable routing block. It writes `# doona:paused` before the rule and reloads, so honk skips it. The row then shows **Paused** and a **Resume** button, which removes the marker. Rules managed by the outbound mode cannot be paused.
 
 **Hits** counts retained flows whose `rule_generation_id` matches the list’s `generation_id`; it is not a running total. Without a rule list, the view groups current-snapshot flows by rule and shows **Hits** and **Share**. **Rule source** distinguishes `kernel`, `userspace`, `recomputed` and `unknown`.
 
@@ -240,13 +282,15 @@ After applying, the success notice offers **View rule** for a routing rule, or *
 
 Open **Rules** → **DNS rules**. Request rules choose how to resolve a query; response rules decide what to do with an answer.
 
-1. Choose **Add rule** under **Request rules** or **Response rules**.
+1. Choose **Add rule** under **Request rules**, **Response rules** or **DNS routing rules**.
 2. Select the condition and enter its values, or use **Expression**.
 3. Choose **Action** and, when requested, an upstream. To define an upstream first, follow the [DNS setup example](tutorial.md).
 4. Choose **Insert**, review the condition and action, then choose **Add rule**.
 5. Use the [DNS page](observe.md#dns) to query the name and inspect the result.
 
-Existing DNS rules use the same edit, save and removal controls as routing rules. See [DNS rule requirements](feature-requirements.md#req-rules) if the list or an action is unavailable.
+When the configuration uses honk's flat `dns.routing` section, the tab lists **DNS routing rules**, **Node address rules** and each resolver's **Response rules of resolver {name}**, where they have rules. Only **DNS routing rules** can be added, edited or removed, and only in a writable configuration.
+
+Existing DNS rules use the same edit, save and removal controls as routing rules. A rule in a read-only source or one doona cannot locate in its source cannot be edited or removed; **Open config file** opens its file. See [DNS rule requirements](feature-requirements.md#req-rules) if the list or an action is unavailable.
 
 honk's [DNS routing](/honk/reference/dns#dns-routing) defines rule order and the request and response actions. DNS rule dialogs use **Action** instead of **Outbound** and do not offer **Lock this outbound**. **Resolution log** opens DNS; **Open DNS configuration** opens the `dns` section.
 

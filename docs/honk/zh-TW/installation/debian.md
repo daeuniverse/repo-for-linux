@@ -4,7 +4,7 @@
 
 已設定 sudo 的一般使用者選擇 sudo 標籤；已進入 root shell 時選擇 root 標籤。
 
-以下步驟需要 systemd 和 Linux 6.12 或更新版本。以 `uname -r` 查看核心版本，其餘需求見[核心要求](../how-to-start.md#linux-核心要求)。
+以下步驟需要 systemd 和 Linux 6.12 或更新版本。以 `uname -r` 查看核心版本，其餘需求見[核心要求](../how-to-start.md#核心前提與執行細節)。
 
 ## 1. 安裝 `curl`
 

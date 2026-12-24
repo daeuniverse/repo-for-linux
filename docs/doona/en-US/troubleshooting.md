@@ -24,9 +24,12 @@ Find your symptom, then follow its checks and fix. This page covers connection, 
 
 Open **System status** and read **Features that are off**. doona uses the backend's advertised capabilities and the current source or recording state to decide which actions it can offer.
 
+A page or card with no data also names the missing feature and its cause, with **How to turn on** or a link.
+
 | Affected action | Check and fix |
 | --- | --- |
-| Editing files, rules or outbound mode | Follow [configuration requirements](feature-requirements.md#req-config-edit); for a source badge, use [read-only files](#read-only). |
+| Editing files or rules | Follow [configuration requirements](feature-requirements.md#req-config-edit); for a source badge, use [read-only files](#read-only). |
+| Changing the outbound mode | Follow [outbound mode requirements](feature-requirements.md#req-outbound-mode). |
 | Adding nodes or subscriptions | Follow [node management requirements](feature-requirements.md#req-nodes). |
 | Refreshing a subscription or measuring latency | Check [refresh requirements](feature-requirements.md#req-subscription-refresh) or [probe requirements](feature-requirements.md#req-probes). |
 | Selecting a group member or editing a group | Selection and editing have separate [selection](feature-requirements.md#req-group-selection) and [editing](feature-requirements.md#req-group-edit) requirements. |
@@ -38,7 +41,9 @@ Open **System status** and read **Features that are off**. doona uses the backen
 
 Open **Configuration** → **Config files** and inspect the source's badge or diagnostic. For the complete permission and filesystem rules, see [what doona can change](what-doona-can-change.md) and [configuration requirements](feature-requirements.md#req-config-edit). honk's [accepted configuration and reload operations](/honk/reference/api#accepted-configuration-and-reload-operations) defines the refusal codes and what each one protects.
 
-If the result is unknown, check the current source before repeating the write. For an accepted import or restore, reopen that action under **Backups and revisions**. If its dialog still reports an unknown result, select **Refresh** there to query the original operation. A lost response does not prove the write failed.
+A listener secret makes a file's text read-only, though [some single changes](what-doona-can-change.md#why-a-source-is-read-only) still work. To restore text editing, move the secret into its own included file, restart honk and reopen Configuration.
+
+If the result is unknown, check the current source before repeating the write. For an accepted import or restore, reopen that action under **Backups**. If its dialog still reports an unknown result, select **Refresh** there to query the original operation. A lost response does not prove the write failed.
 
 
 ## Apply writes nothing and lists `global.nfqueue_enable` as needing a restart {#nfqueue-restart}
@@ -74,6 +79,7 @@ Check [sign-in requirements](feature-requirements.md#req-sign-in), then match th
 | `authentication_required` | Sign in again using the authentication method configured for this backend. |
 | `permission_denied` during setup | Check the allowed client addresses in [setup requirements](feature-requirements.md#req-sign-in). |
 | A network error or HTTP 403 through a hostname or another origin | Check reachability, then follow [hostname and origin access](install.md#other-origin). |
+| An HTTPS page cannot reach an HTTP backend | Add `allow_origins: '<this site's origin>'` under `experimental.native_api` in honk's configuration and restart honk, then use Chrome or Edge and allow this site to access the local network. |
 | The API is reachable but denies a protected action | Check that action's [feature requirements](feature-requirements.md), including credentials and write authority. |
 
 ### Reset a forgotten administrator password {#reset-a-forgotten-administrator-password}
@@ -141,7 +147,7 @@ See honk's [troubleshooting](/honk/how-to-start#troubleshooting); the cause is a
 
 ## honk rejects the kernel or compiled routing {#honk-rejects-the-kernel-or-compiled-routing}
 
-Check honk's [Linux kernel requirements](/honk/how-to-start#linux-kernel-requirements) and [troubleshooting](/honk/how-to-start#troubleshooting). Keep the full verifier log when reporting a verifier failure.
+Check honk's [Linux kernel requirements](/honk/how-to-start#kernel-prerequisites-and-runtime-details) and [troubleshooting](/honk/how-to-start#troubleshooting). Keep the full verifier log when reporting a verifier failure.
 
 ## LAN traffic is not routed as expected {#lan-traffic-is-not-routed-as-expected}
 
@@ -153,7 +159,8 @@ See honk's [troubleshooting](/honk/how-to-start#troubleshooting) and [choosing i
 | --- | --- |
 | **Connections** | Clear filters and read any visibility or truncation notice. Check [connection coverage](feature-requirements.md#req-connections); a missing row does not establish that traffic stopped. |
 | **Routing log** or recorded rule hits | Check [flow recording](feature-requirements.md#req-flows). |
-| **Resolution log** or DNS statistics | Check [DNS recording](feature-requirements.md#req-dns-log). |
+| **Resolution log** | Check [DNS recording](feature-requirements.md#req-dns-log). |
+| **DNS statistics** | Without a resolution log, only the cache and honk's counters have figures. Check [DNS recording](feature-requirements.md#req-dns-log). |
 | **Logs** | Check [log recording](feature-requirements.md#req-logs). The recorder cannot recover earlier startup messages; read the service log. |
 | **Events** | Check [event availability](feature-requirements.md#req-events) and the selected kind filter. |
 
@@ -174,6 +181,6 @@ Check the directory and extracted files against [lite installation](lite.md#lite
 
 Select **Copy error** in the failure notice, or **Copy recent errors** under **Settings** → **About**. Include the action you attempted and the running engine and UI versions. Copy the error before reloading the page, which clears the in-memory error history.
 
-The history retains at most 20 errors. Copied details include request method and path, status, error code and request ID when available. The copy omits request bodies and configuration text, and redacts recognized secret fields. See [About](config-and-settings.md#settings-page) for the copy actions.
+The history retains at most 20 errors. Copied details include the request method, the backend API path, status, error code and request ID when available. The copy omits request bodies, configuration text and share links, leaves out paths of addresses other than the backend's API, and redacts recognized secret fields. See [About](config-and-settings.md#settings-page) for the copy actions.
 
 </div>

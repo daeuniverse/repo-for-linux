@@ -15,7 +15,7 @@ Choose a monitoring view and check what its data covers in the standard edition.
 | Backend version, warnings or a missing feature | [System status](#overview) |
 | A live connection's route | [Connections](#connections) |
 | Recorded routing decisions | [Routing log](#flows) |
-| DNS answers, cache or resolution history | [DNS](#dns) |
+| DNS answers, cache, upstream servers or resolution history | [DNS](#dns) |
 | Engine messages | [Logs](#logs) |
 | Configuration and runtime events | [Events](#events) |
 
@@ -36,17 +36,19 @@ Completing all steps or dismissing the card hides it; this browser remembers tha
 
 | Card or control | How to read it |
 | --- | --- |
-| **Outbound mode** and **Global outbound** | Follow [switching mode](common-tasks.md#global-mode) to change them. |
+| **Outbound** | Shows **Outbound mode**, the Global target or current node, **Exit IP**, and the two busiest rule groups. Follow [switching mode](common-tasks.md#global-mode) to change the mode. |
+| **Exit IP** | On the **Outbound** card, select **Look up** to get the current target's IPv4 and IPv6 addresses. A failed family shows its reason. Needs honk v0.1.0-beta.8 or later. |
 | **Download** and **Upload** | Open the traffic view on Connections. Read any coverage warning before treating the values as totals for the gateway. |
 | **Active connections** | Opens the connection list. |
-| **Latency** | Follows a policy group's selected node. |
-| **CPU usage** | Opens System status. |
-| Top devices and domains | Ranks the returned connection sample. |
-| Notifications | Combines repeated notices and shows their repeat count. |
+| **Current node** | Follows a policy group's selected node and shows its latency and recent samples. |
+| **Resources** | Shows **CPU usage**, memory and cgroup readings; open System status for details. |
+| **Today's usage**, **Daily usage** and **Usage by hour** | Show honk's traffic usage by local day and hour. Needs honk v0.1.0-beta.8 or later. |
+| **Top downloads** | Ranks devices or domains from the returned connection sample; a named device shows its name. |
+| **Recent notices** | Combines repeated notices and shows their repeat count. |
 
 Unavailable history or metrics depend on [runtime status](feature-requirements.md#req-runtime-status) and [history recording](feature-requirements.md#req-traffic-history).
 
-Select **Latency** to open its node on Nodes. **Automatic** follows the policy group with the most active connections; a manual group choice is kept in this browser and affects only this card.
+Select the node on **Current node** to open it on Nodes. **Automatic** follows the policy group with the most active connections; a manual group choice is kept in this browser and affects only this card.
 
 CPU and latency trends need two samples. Failed latency probes leave gaps, and changing the selection restarts its series. Muted runtime figures retain the last successful reading while a read is failing.
 
@@ -56,9 +58,13 @@ Change the startup page under [Appearance](config-and-settings.md#settings-page)
 
 Use **Edit dashboard** to add, move, resize or remove cards. **Done** saves the layout. To discard edits, select **Cancel** and confirm. Layout storage has [browser requirements](feature-requirements.md#req-browser-settings).
 
-You can place each widget at most three times. Available sizes depend on the widget, and resizing one card does not resize its neighbors. Removing a card offers **Undo** while the editor remains open.
+Many cards can switch their **Display** view, such as chart, table, list or value, and their **Size**. The **Widget gallery** previews a card before you select **Add** and says how many copies are placed. The floating panel's gallery works the same way.
 
-The gallery includes **Subscription quota**, **Outbound failures**, **Node availability** and **DNS latency**. Memory can use a chart or a **Sparkline** value tile. Wide charts show peak and average statistics beside the chart. See [Widgets](features.md#widgets) for the shared dashboard and floating-panel gallery.
+On a full chart, select a sample or press Enter on it to pin it; other samples are then compared with it. Select it again or press `Esc` to unpin. Sparklines do not pin.
+
+You can place each widget at most three times. Available views and sizes depend on the widget, and resizing one card does not resize its neighbors. Removing a card offers **Undo** while the editor remains open.
+
+A card without a value shows a dash whose tooltip says why. A card whose data the backend does not provide says so in its body.
 
 ![Dashboard editor](/doona/screenshots/en/dashboard-settings.webp)
 
@@ -74,7 +80,7 @@ The header shows engine state, **Config version**, **Uptime**, **CPU usage** and
 | **Engine** | Engine version and build, API and instance information. Also shows start and configuration activation times and the **Base** or **Full observability** profile. |
 | **Traffic counters** | Counter start time and coverage, as well as upload, download and connection counts. TCP and UDP counts are separate; the rate interval gives the measurement period. |
 | **Memory** | Reported process and cgroup memory. The cgroup meter compares usage with a nonzero limit; a zero or missing limit shows no meter. |
-| **Datapath** | Kernel attachment checks and degradation warnings, including state database failures. Includes program, hook and map checks and an attachments table. |
+| **Datapath** | Degradation warnings, including state database failures. With eBPF: program, hook and map checks and an attachments table. With TUN or XDP: what honk reports, such as routing state, dropped writes, XDP state and receive queues. |
 | **Backend features** | Features advertised by this backend. Select an entry to open its corresponding page. |
 | **Features that are off** | Each limitation's cause, the setting or startup option needed to enable it, and a link to its requirements. Includes rule and group editing, import and revision history, and geodata settings. Appears only when limitations exist. |
 
@@ -93,7 +99,9 @@ Status cards retain their space with placeholders while loading. Loading notices
 
 ![Traffic view](/doona/screenshots/en/connections-traffic.webp)
 
-Select a chart point or list row to inspect the connection. Its details show the outbound, chain and matched rule when reported. Use [the outbound investigation steps](common-tasks.md#why-outbound) to open the rule or run a trace.
+Select a chart point or list row to inspect the connection. Its details show the outbound, chain and matched rule when reported. In the list, select a row's rule to open **Why this route**, where you can add a rule or show the matched one. See [the outbound investigation steps](common-tasks.md#why-outbound).
+
+When the backend reports source MAC addresses, **Group by** → **By device**, the device filter and **Top downloads** count a device's IPv4 and IPv6 connections together. In the details, select the **MAC** address to open **Name device**. The name is kept in this browser only; leave it empty to show the address again.
 
 ![Connection list](/doona/screenshots/en/connections-list.webp)
 
@@ -112,6 +120,8 @@ A row's add-rule icon is unavailable when the connection has no usable address o
 
 Select a path in **Map**, then use its flow-count button to open the matching records. In **Records**, select a row to read its routing trace. Read the reason when a trace is incomplete. **View connection** opens the associated live connection if it still exists.
 
+A flow's detail explains each group's choice when the backend reports it: **Member**, **Reason**, **Previous member**, **Tolerance** and the **Candidates** with their latency or score.
+
 Select **Clear path filter** to remove the pinned path. To create a rule from a recorded flow, use the add-rule icon on its record row; the detail panel does not contain that icon.
 
 **Recording settings** opens the recording controls. See [runtime changes](what-doona-can-change.md#change-runtime) for their scope and lifetime.
@@ -119,18 +129,21 @@ Select **Clear path filter** to remove the pinned path. To create a rule from a 
 
 ## DNS {#dns}
 
-The available tabs depend on the backend's [query](feature-requirements.md#req-dns-query), [cache](feature-requirements.md#req-dns-cache) and [recording](feature-requirements.md#req-dns-log) capabilities.
+The available tabs depend on the backend's [query](feature-requirements.md#req-dns-query), [cache](feature-requirements.md#req-dns-cache), [recording](feature-requirements.md#req-dns-log) and configuration support. honk's [counters and list of upstreams in effect](feature-requirements.md#req-dns-counters) need honk v0.1.0-beta.8 or later.
 
 ![DNS statistics](/doona/screenshots/en/dns.webp)
 
 | Tab | Data and actions |
 | --- | --- |
-| **Statistics** | Summarizes the latest resolution-log page and cache information. Select a ranked domain to filter the log. |
+| **Statistics** | Cache information, honk's **Counters** and charts of the resolution log. Without a log, cache hit rate, failure rate and outcomes come from the counters and cover everything since honk started. Select a ranked domain to filter the log. |
 | **Resolution log** | Select a row for the recorded request and answer. **Export CSV** exports loaded records, not the full history. |
 | **Cache** | Filter cached entries by name and record type. **Show expired** includes expired entries. Read the confirmation before deleting matches or clearing the cache. |
-| **Query** | Runs a diagnostic lookup. Follow [the query steps](common-tasks.md#dns-resolution). These lookups do not appear in the resolution log. |
+| **Query** | Runs a diagnostic lookup. **Automatic** under **Upstream** follows DNS routing. Follow [the query steps](common-tasks.md#dns-resolution). These lookups do not appear in the resolution log. |
+| **Upstream servers** | The servers in the configuration. **Add server**, **Edit server** and **Remove server** write and apply the change; **Provider** fills the name and address. |
 
 To create a rule from **Resolution log**, use a row's add-rule icon to create a DNS request rule for the exact domain. If DNS rules are unavailable, it opens a routing rule instead. Choose **Domain suffix** to include subdomains.
+
+A server that a DNS rule, fallback or resolver still names cannot be renamed or removed; see the [limits](feature-requirements.md#req-dns-counters).
 
 Cache filters support full names, suffixes, keywords and regular expressions, combined with a record type. A keyword matches anywhere: `cdn` matches `cdn.example.com`. The suffix `cdn` matches only `cdn` and names ending in `.cdn`.
 

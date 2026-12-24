@@ -11,7 +11,7 @@ lastUpdated: false
 
 ## 网关 {#网关}
 
-启动后端前，按 honk 的 [Linux 内核要求](/zh-CN/honk/how-to-start#linux-内核要求)和 [bpffs 设置](/zh-CN/honk/how-to-start#bpffs)操作。首次启动实际后端时，保留控制台或其他连接网关的方式，因为 honk 会修改网关的网络配置。
+启动后端前，按 honk 的 [Linux 内核要求](/zh-CN/honk/how-to-start#内核前提与运行细节)和 [bpffs 设置](/zh-CN/honk/how-to-start#bpffs)操作。首次启动实际后端时，保留控制台或其他连接网关的方式，因为 honk 会修改网关的网络配置。
 
 ## honk 版本 {#honk-version}
 

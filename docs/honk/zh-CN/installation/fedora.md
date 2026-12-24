@@ -4,7 +4,7 @@
 
 已配置 sudo 的普通用户选择 sudo 标签；已进入 root shell 时选择 root 标签。
 
-以下步骤需要 systemd 和 Linux 6.12 或更高版本。用 `uname -r` 查看内核版本，其余要求见[内核要求](../how-to-start.md#linux-内核要求)。
+以下步骤需要 systemd 和 Linux 6.12 或更高版本。用 `uname -r` 查看内核版本，其余要求见[内核要求](../how-to-start.md#内核前提与运行细节)。
 
 ## 1. 添加软件源
 

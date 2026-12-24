@@ -12,15 +12,20 @@ lastUpdated: false
 | 功能 | 主要条件 | 章节链接 |
 | --- | --- | --- |
 | 登录与管理员初始化 | 原生 API 与认证 | [启用条件](#req-sign-in) |
-| 配置源、表单与出站模式 | 可写的配置源 | [启用条件](#req-config-edit) |
+| 配置源与表单 | 可写或含监听器密钥的配置源 | [启用条件](#req-config-edit) |
+| 出站模式 | 运行时模式控制或可写的主配置文件 | [启用条件](#req-outbound-mode) |
 | 配置校验 | 完整校验能力 | [启用条件](#req-validation) |
-| 导出、导入与修订 | 对应操作的能力 | [启用条件](#req-revisions) |
+| 配置备份、导出与导入 | 对应操作的能力 | [启用条件](#req-revisions) |
 | 系统状态与实时指标 | 后端提供运行时指标 | [启用条件](#req-runtime-status) |
+| 出口 IP 查询 | honk 的出口 IP 能力 | [启用条件](#req-exit-ip) |
+| 流量用量 | honk 的运行时用量能力 | [启用条件](#req-traffic-usage) |
 | 流量与内存历史 | 启用启动记录器 | [启用条件](#req-traffic-history) |
-| 节点与订阅声明 | 所属配置源可写 | [启用条件](#req-nodes) |
+| 节点与订阅声明 | 所属配置源可写，或主配置含监听器密钥 | [启用条件](#req-nodes) |
+| 节点分享链接与粘贴链接预览 | honk 的节点链接能力 | [启用条件](#req-node-share-links) |
+| WireGuard 节点 | 节点创建条件与 WireGuard 链接支持 | [启用条件](#req-wireguard-nodes) |
 | 订阅更新 | 可更新的订阅 | [启用条件](#req-subscription-refresh) |
 | 组列表、选择与固定 | 组选择能力 | [启用条件](#req-group-selection) |
-| 组创建、编辑与检查设置 | 完整可写的声明 | [启用条件](#req-group-edit) |
+| 组创建、编辑与检查设置 | 完整可写的声明，或含监听器密钥的文件 | [启用条件](#req-group-edit) |
 | 延迟探测 | 兼容的探测选项 | [启用条件](#req-probes) |
 | 连接与关闭流量 | 关闭要求用户空间传输 | [启用条件](#req-connections) |
 | 流程与已记录的规则命中 | 正在记录的流程记录器 | [启用条件](#req-flows) |
@@ -28,9 +33,10 @@ lastUpdated: false
 | 路由追踪 | 路由追踪能力 | [启用条件](#req-routing-trace) |
 | 事件 | 事件能力 | [启用条件](#req-events) |
 | 日志 | 正在记录的日志记录器 | [启用条件](#req-logs) |
-| DNS 查询与上游选择 | DNS 查询能力 | [启用条件](#req-dns-query) |
+| DNS 查询与上游选择 | DNS 查询与上游能力 | [启用条件](#req-dns-query) |
+| DNS 计数器与上游服务器 | honk 的 DNS 统计与上游列表；编辑服务器需要可写配置 | [启用条件](#req-dns-counters) |
 | DNS 缓存操作 | 对应的缓存操作能力 | [启用条件](#req-dns-cache) |
-| DNS 日志与统计 | 正在记录的 DNS 记录器 | [启用条件](#req-dns-log) |
+| DNS 日志 | 正在记录的 DNS 记录器 | [启用条件](#req-dns-log) |
 | 运行时覆盖 | 后端提供对应字段 | [启用条件](#req-runtime-options) |
 | 地理数据可用性 | 已加载的资源一致 | [启用条件](#req-geodata) |
 | 手动更新地理数据 | 已加载资源有可用 URL | [启用条件](#req-geodata-update) |
@@ -52,15 +58,17 @@ lastUpdated: false
 - [兼容的 honk 构建](requirements.md#honk-version)、已启用的原生 API，以及配置的登录方式。
 - 在 `experimental.native_api` 中，密码模式需要 `password_auth: true` 和可用的状态数据库；Token 模式使用 `secret`。
 - 管理员初始化仅接受来自回环、私有或链路本地地址的连接。
+- doona 页面通过 HTTPS 提供而后端为 HTTP 时，需要在 `experimental.native_api.allow_origins` 中列出本站来源，并在浏览器中允许访问本地网络（Chrome 或 Edge）。
 
 **在 doona 中检查**
 
 - 登录页显示需要初始化、密码还是 Token。
 - 系统状态显示引擎与后端能力。
+- HTTPS 页面无法连接 HTTP 后端时，在设置中点击**测试连接**，会列出要添加的 `allow_origins` 行和要授予的浏览器权限。
 
 **启用步骤**
 
-1. 在 doona 之外编辑 `experimental.native_api`，设置 `enabled: true` 和登录方式。使用主机名访问时，配置允许的主机和浏览器来源，再重启 honk。
+1. 在 doona 之外编辑 `experimental.native_api`，设置 `enabled: true` 和登录方式。使用主机名、另一来源，或让 HTTPS 页面连接 HTTP 后端时，还要配置允许的主机和来源。然后重启 honk。
 2. 从网关或局域网按[首次登录](first-sign-in.md)操作。
 3. 在系统状态中检查引擎与后端能力。
 
@@ -69,20 +77,25 @@ lastUpdated: false
 - [登录失败](troubleshooting.md#sign-in)：[`setup_required`](troubleshooting.md#sign-in)、[`setup_already_completed`](troubleshooting.md#sign-in)、[`invalid_credentials`](troubleshooting.md#sign-in)、[`authentication_required`](troubleshooting.md#sign-in)、[`permission_denied`](troubleshooting.md#sign-in)。
 - 如果没有 API，见[缺少原生 API](troubleshooting.md#no-native-api)。
 
+**详细说明**
 
-## 配置源、表单与出站模式 {#req-config-edit}
+- 把地址改到另一来源后，已保存的 Token 不会沿用。
+- 本站的标签页共用密码会话：在一个标签页退出登录，其他标签页也会退出。
+- `allow_origins` 和主机检查见 honk 的 [`native_api`](/zh-CN/honk/reference/experimental#native-api)。
+
+
+## 配置源与表单 {#req-config-edit}
 
 **所需条件**
 
 - 读取需要 `config.available`，且已加载的配置源集合不能超出后端的字节数和配置源数量限制。
 - 编辑需要 `config.writable`、`experimental.native_api` 中的 `config_write: true`、凭据、完整的配置源内容，以及可写的所属配置源。
 - 创建需要 `config.create`，且路径必须由引入模式加载。
-- 全局设置和模块表单需要检测到的引擎支持。honk 出站模式控制项修改主配置源；全局模式还需要出站目标。
+- 全局设置和模块表单需要检测到的引擎支持。
 
 **在 doona 中检查**
 
 - 配置页显示配置源标记、诊断和操作被禁用的原因。
-- 活动页显示 honk 出站模式控制项。
 
 **启用步骤**
 
@@ -99,7 +112,16 @@ lastUpdated: false
 **详细说明**
 
 - 外部编辑可能使待处理写入所用的修订失效。
-- 出站模式属于配置更改，不是独立的运行时开关。
+- honk 没有运行时模式控制时，切换出站模式同样要写入配置；见[出站模式](#req-outbound-mode)。
+- [含监听器密钥文件中的单项修改](what-doona-can-change.md#配置源为何只读)需要 honk v0.1.0-beta.8 或更高版本；honk v0.1.0-beta.7 会全部拒绝。
+
+
+## 出站模式 {#req-outbound-mode}
+
+- 在活动页或浮动面板的**出站**卡片上选择**规则**、**直连**或**全局**（需指定**全局出站**），再点击**应用**。
+- 支持运行时模式控制的 honk 会立即切换，不写入配置，也不需要 `config_write`。**全局**目标可以是组或节点。
+- 不支持的 honk（如 v0.1.0-beta.7）会把模式作为一条路由规则写入主配置并重载。这需要 `config_write: true`、凭据，以及含 `routing` 区段的可写主文件（[配置源与表单](#req-config-edit)）。**全局**目标只能是组。
+- 点击**只读**可查看原因。出现 **routing 区段有普通规则排在 must 规则前面**时，把 `must` 规则移到该区段最前面。
 
 
 ## 配置校验 {#req-validation}
@@ -125,31 +147,36 @@ lastUpdated: false
 - 离线依赖诊断见[依赖失败](troubleshooting.md#offline-dependency)。
 
 
-## 导出、导入与修订 {#req-revisions}
+## 配置备份、导出与导入 {#req-revisions}
 
 **所需条件**
 
-- 导出：`config_export.available`。导入：`config_import.available`，并遵守 `replace_required`。
-- 列出修订：`config_revisions.available`。恢复：还需要 `can_activate`。
-- honk 的导入和修订需要 `--store db`；文件模式仍可导出。导入需要可编辑的配置存储。
+- honk v0.1.0-beta.8 或更高版本。
+- 保存、命名、切换和导入要求 honk 以 `--store db` 启动，并设置 `config_write: true` 和凭据。没有数据库存储时仍可导出。
 
 **在 doona 中检查**
 
-- 配置 → 备份与修订显示各项 `x-honk` 能力对应的控制项。
+- 顶栏的**切换配置**：选择备份、**将当前配置另存为…**，或打开**所有备份**。
+- 配置 → **备份**：**备份当前配置**、**切换**、**重命名**、**导出配置**和**导入服务器文件**。运行中的配置与最新备份尚未同步时，不显示**备份当前配置**。
 
 **启用步骤**
 
-1. 启动时选择所需的存储模式，再刷新备份与修订。
-2. 导入或恢复后，等待操作完成，并验证活动配置。
-3. 如果结果未知，先刷新原操作的状态，再决定是否重试。
+1. 用 `--store db` 启动 honk，并启用配置写入。
+2. 点击**备份当前配置**并输入唯一的名称；之后切换到某个备份，核对当前生效的配置。
 
 **错误**
 
-- 可能出现 [`import_entry_changed`](troubleshooting.md#read-only) 拒绝原因和配置校验失败。见[写入被拒绝](troubleshooting.md#read-only)。
+- 要移除运行中配置的名称，先切换到其他配置。
+- 结果未知时，先点击**刷新**，再决定是否重试。
+- 其他拒绝原因见[只读配置源](troubleshooting.md#read-only)。
 
 **详细说明**
 
-- 修订记录失败而阻止普通写入时，只要具备配置写入权限，仍可恢复已记录的最新修订。
+- 切换会立即应用备份，并记录为一份新备份。从顶栏切换时，只有配置文件有未保存的修改或运行中的配置尚未备份才会先确认；否则通知提供**切回备份**。
+- 保留的备份数量有限（见备份页的帮助），超出时先移除最旧的。
+- 导出不含 listener secrets，但可能保留其他凭据，分享前请检查。导入读取启动时 `-c` 指定的文件树并立即应用，不会上传本地文件。
+- 当修订记录失败并阻止常规写入时，具有配置写入权限的用户可以恢复已记录的最新修订。
+- 见 honk 的[配置数据库](/zh-CN/honk/reference/api#配置数据库-store-db)和[已受理操作](/zh-CN/honk/reference/api#配置来源、校验与操作)。
 
 
 ## 系统状态与实时指标 {#req-runtime-status}
@@ -161,7 +188,7 @@ lastUpdated: false
 
 **在 doona 中检查**
 
-- 查看系统状态中的引擎、内存、数据路径和后端能力卡片。
+- 查看系统状态中的引擎、内存、数据路径和后端能力卡片。使用 TUN 或 XDP 时，数据路径卡片显示 honk 报告的该数据路径状态，而不是 eBPF 检查。
 
 **启用步骤**
 
@@ -176,6 +203,21 @@ lastUpdated: false
 **详细说明**
 
 - 后端可以提供基本运行时状态，同时缺少部分测量值。
+
+
+## 出口 IP 查询 {#req-exit-ip}
+
+- 需要 honk v0.1.0-beta.8 或更高版本。
+- 在**出站**卡片的**出口 IP** 行点击**查询**。全局模式下查询**全局出站**，其他模式下查询所跟踪策略组的节点。
+- 点击地址可复制、打开查询网站或**重新查询**。查询失败的地址族在悬停时显示原因。
+- 显示短横线表示后端不提供此查询，或还没有可查询的目标。
+
+
+## 流量用量 {#req-traffic-usage}
+
+- 需要 honk v0.1.0-beta.8 或更高版本；否则卡片显示**后端不提供**。
+- **今日用量**与昨日同时段比较，**每日用量**显示 30 天以及本周、本月合计，**用量时段**按小时显示最近 7 天；时间按浏览器时区。
+- 在**编辑仪表盘**中从**小工具库**添加卡片，或选择**用量**布局。
 
 
 ## 流量与内存历史 {#req-traffic-history}
@@ -208,7 +250,7 @@ lastUpdated: false
 
 **所需条件**
 
-- 列表：`nodes.available` 和 `providers.available`。受管创建与删除：对应的 `can_manage` 及可写的主配置源。
+- 列表：`nodes.available` 和 `providers.available`。受管创建与删除：对应的 `can_manage` 能力，以及可写或[含监听器密钥](what-doona-can-change.md#配置源为何只读)的主配置源。
 - 订阅编辑：唯一的声明、honk 配置语法，以及完整且可写的所属配置源。
 - 更新间隔、User-Agent 和缓存等创建选项必须出现在 `providers.create_options` 中。
 - 代理链：honk 及可写的主配置源。honk 的节点 API 只接受分享链接，因此 doona 直接编辑配置文本中的代理链。
@@ -231,6 +273,21 @@ lastUpdated: false
 
 - 受管删除不适用于内置节点、订阅源生成的节点和引入文件中的声明。
 - 组最终出站所引用的节点，也不能通过受管删除移除。
+
+
+## 节点分享链接与粘贴链接预览 {#req-node-share-links}
+
+- 需要 honk v0.1.0-beta.8 或更高版本。
+- 在节点页节点的 **⋯** 菜单中选择**复制分享链接**。内置节点没有链接，honk 无法写成链接的节点会被拒绝。分享链接含有节点凭据。
+- **添加节点** → **链接**会预览粘贴的链接，不写入也不连接：显示每行的名称和协议，或跳过原因。超过 1024 行或 65536 字节的文本不提供预览。添加节点需符合[节点创建条件](#req-nodes)。
+
+
+## WireGuard 节点 {#req-wireguard-nodes}
+
+- 需要 honk v0.1.0-beta.8 或更高版本，并符合[节点创建条件](#req-nodes)。
+- **节点** → **添加节点** → **手动**，**协议**选 **WireGuard**：将 `.conf` 文件粘贴到 **WireGuard 配置**，或逐项填写。lite 见[添加或编辑 WireGuard 节点](lite-tasks.md#lite-task-wireguard)。
+- 只支持一个 peer，不支持 AmneziaWG。不使用 `.conf` 中的 DNS 等其他设置。
+- 隧道地址最多一个 IPv4 和一个 IPv6，用逗号分隔。MTU 为 576–65472（有 IPv6 时至少 1280），默认 1420。`PersistentKeepalive` 为 0–65535 秒，留空或 0 表示不发送。`Reserved` 为三个字节，写作 `1,2,3` 或 base64。**拥塞控制**为 `cubic`（默认）或 `bbr`。
 
 
 ## 订阅更新 {#req-subscription-refresh}
@@ -287,9 +344,16 @@ lastUpdated: false
 
 **所需条件**
 
-- 创建：完整且可写的主配置源。编辑：配置已加载，且完整、可写的配置源中只有一处对应声明。
-- 声明缺失、重复或不完整时，即使已启用配置写入，编辑仍会禁用。
+- 创建，满足其一：
+  - 完整且可写的主配置源；
+  - [含监听器密钥](what-doona-can-change.md#配置源为何只读)的主配置源、`groups.can_create` 和组列表。
+- 编辑：配置已加载，组只有一处声明，且满足其一：
+  - 配置源完整且可写；
+  - 配置源含监听器密钥，且 `mutable_config` 包含 `policy`。
+- 声明缺失或重复时，编辑仍会禁用。声明不完整时，不能编辑配置源文本。
 - 组检查设置：`groups.config_patch`，且 `mutable_config` 中包含所需字段。字段列表见 [doona 可以修改什么](what-doona-can-change.md)。
+- 重命名：`mutable_config` 中包含 `name`（honk v0.1.0-beta.8 或更高版本）。
+- 删除：`groups.can_delete`、只声明一次，且没有规则或其他引用。
 - 出口节点：honk。其他后端不显示此字段。
 
 **在 doona 中检查**
@@ -362,6 +426,7 @@ lastUpdated: false
 **详细说明**
 
 - 列表显示 honk 在用户空间处理的连接。内核直接转发的流量不会出现，例如 `direct` 流量。
+- 后端报告来源 MAC 地址时，doona 可以[按设备分组并为设备命名](observe.md#connections)。
 
 
 ## 流程与已记录的规则命中 {#req-flows}
@@ -390,6 +455,7 @@ lastUpdated: false
 **详细说明**
 
 - 连接页、规则页和分流页在打开时会请求流程。
+- 后端报告时，流程详情还会说明每个组的选择依据；见[分流](observe.md#flows)。
 - 记录模式、按需行为及激活后的重置见 honk 的[共用采样与可选历史](/zh-CN/honk/reference/experimental#共用采样与可选历史)。
 
 
@@ -400,6 +466,10 @@ lastUpdated: false
 - 列表：`rules.available` 或 `dns_rules.available`。添加、编辑或暂存规则：配置源权限，以及可定位的规则或插入位置。
 - 路由模板：honk 语法、完整可写的目标、路由仅位于一个配置源中、有效的引用组和本地地理数据依赖。
 - 服务规则：`rules.available`、`config.available`，以及可写入的 fallback 规则。新规则写入 fallback 所在的文件。
+- 设备代理范围：
+  - `rules.available` 和 `config.available`；
+  - 可写的 fallback 规则；
+  - fallback 所在文件的第一条规则是列表中的第一条路由规则。
 
 **在 doona 中检查**
 
@@ -415,6 +485,10 @@ lastUpdated: false
 
 - 配置源写入被拒绝：见[只读配置源](troubleshooting.md#read-only)。
 - 依赖诊断：[`missing-offline-dependency`](troubleshooting.md#offline-dependency)、[`unreadable-offline-dependency`](troubleshooting.md#offline-dependency)、[`invalid-offline-dependency`](troubleshooting.md#offline-dependency)。见[离线依赖](troubleshooting.md#offline-dependency)。
+
+**详细说明**
+
+- [含监听器密钥的文件](what-doona-can-change.md#配置源为何只读)不能写入规则、模板或设备代理范围。
 
 
 ## 路由追踪 {#req-routing-trace}
@@ -497,15 +571,15 @@ lastUpdated: false
 **所需条件**
 
 - `dns_query.available` 和后端声明支持的记录类型。
-- 选择指定名称的上游，还需要可读取的配置中包含该上游。
+- 选择指定名称的上游时，需要 honk 的有效上游列表，或可读取且定义了该上游的配置。
 
 **在 doona 中检查**
 
-- DNS → 查询显示可选的类型和上游。
+- DNS → 查询显示可选的类型和上游；**自动**按 DNS 路由选择。
 
 **启用步骤**
 
-1. 如果需要明确选择上游，在 `dns` 配置区块中定义它，应用后重新打开查询。
+1. 如果要明确选择上游，在 `dns` 配置区块中定义它，应用后重新打开查询。
 2. 选择界面提供的类型和上游，执行查询，检查响应和报告的结果。
 
 **错误**
@@ -516,6 +590,16 @@ lastUpdated: false
 **详细说明**
 
 - 所选上游缺失或已移除时，doona 会将选择恢复为自动。
+- honk v0.1.0-beta.8 或更高版本列出实际生效的上游；更早版本列出配置中的上游。
+
+
+## DNS 计数器与上游服务器 {#req-dns-counters}
+
+- DNS → **统计**的**计数器**卡片和实际生效的上游列表需要 honk v0.1.0-beta.8 或更高版本。没有解析记录时，缓存命中率、失败率和响应结果来自计数器；延迟和排行仍需要记录。
+- DNS → **上游服务器**提供**添加服务器**、**编辑服务器**和**移除服务器**；**服务商**可填入 AliDNS、DNSPod 或 Cloudflare。保存后立即生效。编辑需要可写的配置（[配置源与表单](#req-config-edit)）。
+- 地址以 `udp://`、`tcp://`、`tcp+udp://`、`tls://`、`https://`、`quic://` 或 `h3://` 开头。名称只能使用字母、数字、下划线、点和连字符，不能重复，也不能是 `asis`、`reject` 或 `accept`。
+- 仍被 DNS 规则、fallback 或解析器引用的服务器不能改名或移除；对话框会列出这些行。
+- 未写请求 fallback 时，第一个服务器必须命名为 `default`，且不能改名或移除。见 honk 的 [DNS 参考](/zh-CN/honk/reference/dns)。
 
 
 ## DNS 缓存操作 {#req-dns-cache}
@@ -540,16 +624,17 @@ lastUpdated: false
 - 兼容性与访问问题见[原生 API 访问](troubleshooting.md#no-native-api)。
 
 
-## DNS 日志与统计 {#req-dns-log}
+## DNS 日志 {#req-dns-log}
 
 **所需条件**
 
 - `dns_log.available`、`experimental.native_api` 中的 `record_dns_log: true`，以及正在记录的模式。
-- 查询与缓存能力相互独立。
+- 查询、缓存和计数器能力相互独立。
 
 **在 doona 中检查**
 
-- 查看 DNS → 日志和统计，以及设置 → 临时运行时覆盖。
+- 查看 DNS → **解析记录**和**统计**，以及设置 → 临时运行时覆盖。
+- 没有解析记录时，**统计**仍显示缓存和 honk 的[计数器](#req-dns-counters)。
 
 **启用步骤**
 
@@ -779,5 +864,6 @@ lastUpdated: false
 **详细说明**
 
 - 无法持久保存时，doona 仍可在当前会话中保留背景图片。
+- 设备名称和已关闭的页面提示按后端保存在此浏览器中。提示的原因变化后，会再次出现。
 
 </div>
