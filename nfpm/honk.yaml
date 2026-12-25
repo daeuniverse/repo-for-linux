@@ -10,7 +10,7 @@ depends:
   - v2ray-rules-dat
 maintainer: "dae@daeuniverse"
 description: |
-  honk is a Linux transparent proxy engine written in Rust, following dae's eBPF datapath and sing-box's outbound design.
+  honk is a Linux transparent proxy engine written in Rust. It captures traffic with TC eBPF, XDP or TUN, runs its own TCP/IP stack, and embeds the doona web UI.
 vendor: "daeuniverse"
 homepage: "https://github.com/daeuniverse/honk"
 license: "GPL-3.0-only"
