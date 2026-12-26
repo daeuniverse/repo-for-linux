@@ -17,7 +17,7 @@ doona 通过原生 API 管理 honk、查看流量。本文档适用于 v0.1.0-rc
 | 标准版 | 编辑配置、观测流量、诊断路由 | 按[快速入门](quick-start.md)使用内嵌的 doona，或[安装独立软件包](install.md#doona)；然后[首次登录](first-sign-in.md) |
 | doona lite | 用较精简的界面完成配置任务，目前为测试中的预览版 | [安装 lite](lite.md#lite-install)，然后[连接后端](lite-connect.md) |
 
-版本差异见[版本比较](editions.md)。若要用示例数据体验界面，打开[标准版演示](https://demo.daeuniverse.org/)或 [lite 演示](https://demo.daeuniverse.org/lite/)。
+版本差异见[版本比较](editions.md)。若要用示例数据体验界面，打开[标准版演示](https://doona.daeuniverse.org/)或 [lite 演示](https://doona.daeuniverse.org/lite/)。
 
 ## 从这里开始 {#从这里开始}
 

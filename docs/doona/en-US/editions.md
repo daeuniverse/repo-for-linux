@@ -71,6 +71,6 @@ Both editions share honk's native API, configuration and configuration changes. 
 
 ## Demos {#demos}
 
-Try the [standard edition demo](https://demo.daeuniverse.org/) or the [doona lite demo](https://demo.daeuniverse.org/lite/).
+Try the [standard edition demo](https://doona.daeuniverse.org/) or the [doona lite demo](https://doona.daeuniverse.org/lite/).
 
 </div>

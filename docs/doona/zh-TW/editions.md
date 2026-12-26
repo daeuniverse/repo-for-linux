@@ -71,6 +71,6 @@ honk 的 `/ui/` 一次只提供一個版本。依 honk 的 [`native_api.ui`](/zh
 
 ## 線上示範 {#線上示範}
 
-體驗[標準版示範](https://demo.daeuniverse.org/)或 [doona lite 示範](https://demo.daeuniverse.org/lite/)。
+體驗[標準版示範](https://doona.daeuniverse.org/)或 [doona lite 示範](https://doona.daeuniverse.org/lite/)。
 
 </div>

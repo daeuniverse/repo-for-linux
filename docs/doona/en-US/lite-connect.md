@@ -32,6 +32,6 @@ After connecting, continue with [Common tasks in doona lite](lite-tasks.md). For
 
 ## Explore without a backend {#explore-without-a-backend}
 
-Open the [doona lite demo](https://demo.daeuniverse.org/lite/) to explore sample data without a backend. Changes to the sample data reset when the page reloads. Release builds of lite connect only to honk and do not offer a demo button.
+Open the [doona lite demo](https://doona.daeuniverse.org/lite/) to explore sample data without a backend. Changes to the sample data reset when the page reloads. Release builds of lite connect only to honk and do not offer a demo button.
 
 </div>

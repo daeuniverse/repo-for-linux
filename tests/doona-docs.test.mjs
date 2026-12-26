@@ -197,13 +197,13 @@ const isPage = route => {
   return route.startsWith('/doona') && topics.includes(topic)
 }
 
-test('every local link and image resolves, and none leaves for the doona site', async () => {
+test('every local link and image resolves, and only the panel itself is linked on the doona site', async () => {
   let links = 0, images = 0
   for (const { lang, topic, text } of pages.values()) {
     const where = `${lang}/${topic}`
     const prose = text.replace(/^\s*(`{3,}|~{3,}).*\n[\s\S]*?^\s*\1\s*$/gm, '')
     for (const [, url] of prose.matchAll(/(?:\]\(|\]:\s*|(?:href|src)=")<?([^\s)>"]+)/g)) {
-      assert.doesNotMatch(url, /^https?:\/\/doona\.daeuniverse\.org/, `${where}: ${url} should link this site`)
+      assert.doesNotMatch(url, /^https?:\/\/doona\.daeuniverse\.org(?!\/(?:lite\/)?$)/, `${where}: ${url} should link this site`)
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) continue
       const [target, hash] = url.split('#')
       if (!target) {
@@ -248,11 +248,12 @@ async function markdownFiles(directory) {
   }))).flat()
 }
 
-test('no page of this site links the doona site', async () => {
+test('pages of this site link only the panel itself on the doona site', async () => {
   const files = await markdownFiles(join(root, 'docs'))
   assert.ok(files.length > 100)
   for (const path of files) {
     for (const [url] of (await readFile(path, 'utf8')).matchAll(/https?:\/\/doona\.daeuniverse\.org[^\s)"'<>]*/g)) {
+      if (/^https:\/\/doona\.daeuniverse\.org\/(?:lite\/)?$/.test(url)) continue
       assert.fail(`${path}: ${url} should link this site's /doona/ pages`)
     }
   }
